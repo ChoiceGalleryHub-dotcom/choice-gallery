@@ -31,30 +31,32 @@
 window.dataLayer = window.dataLayer || [];
 
 function gtag() {
-  dataLayer.push(arguments);
+  window.dataLayer.push(arguments);
 }
 
-gtag("consent", "default", {
-  analytics_storage: "denied"
-});
+let analyticsStarted = false;
 
-if (
-  localStorage.getItem("choice-gallery-analytics-consent") === "accepted"
-) {
-  gtag("consent", "update", {
-    analytics_storage: "granted"
+function startAnalytics() {
+  if (analyticsStarted ||
+      localStorage.getItem("choice-gallery-analytics-consent") !== "accepted") return;
+
+  analyticsStarted = true;
+  gtag("consent", "default", {
+    analytics_storage: "granted",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied"
   });
+  gtag("js", new Date());
+  gtag("config", "G-X08VGDNNW7", { allow_google_signals: false });
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://www.googletagmanager.com/gtag/js?id=G-X08VGDNNW7";
+  document.head.append(script);
 }
-</script>
 
-<script
-  async
-  src="https://www.googletagmanager.com/gtag/js?id=G-X08VGDNNW7">
-</script>
-
-<script>
-gtag("js", new Date());
-gtag("config", "G-X08VGDNNW7");
+startAnalytics();
 </script>
 
 <link rel="stylesheet" href="css/styles.css">

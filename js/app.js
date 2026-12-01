@@ -20,6 +20,9 @@ const cookie = document.getElementById("cookieNotice");
 let cards = [];
 let selected = "home";
 let searchTimer;
+let linkedProduct;
+let linkedProductTracked = false;
+let impressionObserver;
 
 function read(key, fallback) {
   try {
@@ -35,7 +38,39 @@ function analyticsAllowed() {
 }
 
 function track(name, params = {}) {
-  if (analyticsAllowed() && typeof gtag === "function") gtag("event", name, params);
+  if (!analyticsAllowed()) return false;
+  gtag("event", name, params);
+  return true;
+}
+
+function productDetails(card) {
+  return {
+    product_id: card.dataset.id,
+    product_name: card.dataset.name,
+    product_category: card.dataset.categoryLabel
+  };
+}
+
+function trackLinkedProduct() {
+  if (linkedProduct && !linkedProductTracked) {
+    linkedProductTracked = track("product_deep_link_view", productDetails(linkedProduct));
+  }
+}
+
+function observeProductImpressions() {
+  if (!analyticsAllowed() || impressionObserver || !cards.length ||
+      typeof IntersectionObserver !== "function") return;
+
+  impressionObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < 0.5) continue;
+      if (track("product_impression", productDetails(entry.target))) {
+        impressionObserver.unobserve(entry.target);
+      }
+    }
+  }, { threshold: 0.5 });
+
+  cards.forEach(card => impressionObserver.observe(card));
 }
 
 function notify(message) {
@@ -98,6 +133,7 @@ async function loadProducts() {
     renderCompare();
     apply();
     openLinkedProduct();
+    observeProductImpressions();
   } catch (error) {
     console.error("Product loading error:", error);
     results.textContent = "Products could not be loaded";
@@ -114,6 +150,9 @@ function openLinkedProduct() {
 
   const card = cardById(productId);
   if (!card) return;
+
+  linkedProduct = card;
+  trackLinkedProduct();
 
   search.value = "";
   sort.value = "default";
@@ -265,7 +304,7 @@ async function shareProduct(card) {
   try {
     if (navigator.share) await navigator.share(data);
     else { await navigator.clipboard.writeText(url); notify("Product link copied"); }
-    track("product_shared", { product_name: card.dataset.name });
+    track("product_shared", productDetails(card));
   } catch (error) {
     if (error.name !== "AbortError") notify("Unable to share product");
   }
@@ -285,7 +324,7 @@ function initialiseProductFeatures() {
       list = active ? [...new Set([...list, id])] : list.filter(item => item !== id);
       localStorage.setItem("choice-gallery-favourites", JSON.stringify(list));
       notify(active ? "Added to favourites" : "Removed from favourites");
-      track("favourite_changed", { product_name: card.dataset.name, favourite_status: active ? "added" : "removed" });
+      track("favourite_changed", { ...productDetails(card), favourite_status: active ? "added" : "removed" });
       filter();
     };
   });
@@ -302,7 +341,7 @@ function initialiseProductFeatures() {
       }
       localStorage.setItem("choice-gallery-compare", JSON.stringify(ids));
       renderCompare();
-      track("compare_selection_changed", { product_name: card.dataset.name, selected_count: ids.length });
+      track("compare_selection_changed", { ...productDetails(card), selected_count: ids.length });
     };
   });
 
@@ -315,25 +354,37 @@ function initialiseProductFeatures() {
       zoomImage.alt = card.dataset.name;
       document.getElementById("zoomTitle").textContent = card.dataset.name;
       openModal("zoomModal");
-      track("product_image_zoom", { product_name: card.dataset.name });
+      track("product_image_zoom", productDetails(card));
     };
   });
 
   document.querySelectorAll(".share-icon, .share").forEach(button => {
     button.onclick = () => { const card = button.closest(".card"); saveRecent(card); shareProduct(card); };
   });
+}
 
-  document.querySelectorAll(".card .amazon").forEach(button => {
-    button.onclick = () => {
-      const card = button.closest(".card");
-      const clickCounts = counts();
-      clickCounts[card.dataset.id] = (clickCounts[card.dataset.id] || 0) + 1;
-      localStorage.setItem("choice-gallery-click-counts", JSON.stringify(clickCounts));
-      saveRecent(card);
-      renderTrending();
-      track("amazon_click", { product_name: button.dataset.product, product_category: card.dataset.categoryLabel, link_location: "product_card" });
-    };
+function handleAmazonClick(event) {
+  if (event.type === "auxclick" && event.button !== 1) return;
+  const link = event.target.closest("a.amazon");
+  if (!link || !event.currentTarget.contains(link)) return;
+
+  const card = link.closest(".card") || cardById(link.dataset.productId);
+  if (!card) return;
+
+  const clickCounts = counts();
+  clickCounts[card.dataset.id] = (clickCounts[card.dataset.id] || 0) + 1;
+  localStorage.setItem("choice-gallery-click-counts", JSON.stringify(clickCounts));
+  saveRecent(card);
+  renderTrending();
+  track("amazon_click", {
+    ...productDetails(card),
+    link_location: event.currentTarget === grid ? "product_card" : "comparison_modal"
   });
+}
+
+for (const container of [grid, comparisonTable]) {
+  container.addEventListener("click", handleAmazonClick);
+  container.addEventListener("auxclick", handleAmazonClick);
 }
 
 function openModal(id) { document.getElementById(id).classList.add("open"); document.body.classList.add("lock"); }
@@ -342,8 +393,15 @@ function closeModal(id) { document.getElementById(id).classList.remove("open"); 
 search.oninput = () => {
   apply();
   clearTimeout(searchTimer);
+  const query = search.value.trim();
+  if (!query || !analyticsAllowed()) return;
   searchTimer = setTimeout(() => {
-    if (search.value.trim()) track("product_search", { search_term: search.value.trim() });
+    if (search.value.trim() === query) {
+      track("product_search", {
+        query_length: query.length,
+        result_count: cards.filter(card => card.style.display !== "none").length
+      });
+    }
   }, 700);
 };
 
@@ -402,7 +460,7 @@ document.getElementById("openComparison").onclick = () => {
 <tr><th>Image</th>${chosen.map(card => `<td><img class="comparison-thumb" src="${escapeHtml(card.dataset.image)}" alt="${escapeHtml(card.dataset.name)}"></td>`).join("")}</tr>
 <tr><th>Category</th>${chosen.map(card => `<td>${escapeHtml(card.dataset.categoryLabel)}</td>`).join("")}</tr>
 <tr><th>Description</th>${chosen.map(card => `<td>${escapeHtml(card.dataset.description)}</td>`).join("")}</tr>
-<tr><th>Amazon</th>${chosen.map(card => `<td><a class="amazon" href="${escapeHtml(card.querySelector(".amazon").href)}" target="_blank" rel="noopener sponsored">View on Amazon</a></td>`).join("")}</tr>
+<tr><th>Amazon</th>${chosen.map(card => `<td><a class="amazon" href="${escapeHtml(card.querySelector(".amazon").href)}" data-product-id="${escapeHtml(card.dataset.id)}" target="_blank" rel="noopener sponsored">View on Amazon</a></td>`).join("")}</tr>
 </tbody>`;
   openModal("comparisonModal");
   track("comparison_opened", { compared_products: chosen.length });
@@ -438,13 +496,14 @@ if (consent === "accepted" || consent === "declined") {
 }
 document.getElementById("acceptAnalytics").onclick = () => {
   localStorage.setItem("choice-gallery-analytics-consent", "accepted");
-  gtag("consent", "update", { analytics_storage: "granted" });
+  startAnalytics();
+  trackLinkedProduct();
+  observeProductImpressions();
   cookie.style.display = "none";
   notify("Analytics accepted");
 };
 document.getElementById("declineAnalytics").onclick = () => {
   localStorage.setItem("choice-gallery-analytics-consent", "declined");
-  gtag("consent", "update", { analytics_storage: "denied" });
   cookie.style.display = "none";
   notify("Analytics declined");
 };
