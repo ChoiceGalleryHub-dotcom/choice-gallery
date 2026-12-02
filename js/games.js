@@ -216,8 +216,12 @@ function findDigitConflict(index, value) {
 }
 function enterSudokuNumber(value) {
   const startingDigits = sudokuStart.join("");
+  activeDigit = value;
+  updateActiveDigitButtons();
+
   if (selectedCell < 0 || startingDigits[selectedCell] !== "0") {
-    sudokuStatus.textContent = "Select an empty square first.";
+    sudokuStatus.textContent = `Showing every ${value}. Select an empty square to enter it.`;
+    drawSudoku();
     return;
   }
   const conflict = findDigitConflict(selectedCell, value);
