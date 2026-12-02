@@ -36,6 +36,8 @@ document.querySelectorAll("[data-open-game]").forEach(button => {
     else if (game === "tic") drawTicBoard();
     else if (game === "count") newCountingRound();
     else if (game === "add") newFruitRound();
+    else if (game === "order") newNumberHopRound();
+    else if (game === "shapes") newShapeRound();
     view.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
@@ -540,4 +542,103 @@ function newFruitRound() {
   });
 }
 addNext.addEventListener("click", newFruitRound);
+
+const orderChoices = document.getElementById("orderChoices");
+const orderStatus = document.getElementById("orderStatus");
+const orderNext = document.getElementById("orderNext");
+let numberHop = [];
+let nextHop = 1;
+
+function newNumberHopRound() {
+  numberHop = [1, 2, 3, 4, 5];
+  for (let index = numberHop.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [numberHop[index], numberHop[swapIndex]] = [numberHop[swapIndex], numberHop[index]];
+  }
+  nextHop = 1;
+  orderStatus.textContent = "Help the butterfly: tap 1 first.";
+  orderNext.disabled = true;
+  orderChoices.replaceChildren();
+  numberHop.forEach(number => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "preschool-choice";
+    button.textContent = number;
+    button.setAttribute("aria-label", `Number ${number}`);
+    button.addEventListener("click", () => {
+      if (number !== nextHop) {
+        orderStatus.textContent = `Almost! Find ${nextHop} next. You can do it!`;
+        return;
+      }
+      button.disabled = true;
+      button.classList.add("preschool-correct");
+      nextHop += 1;
+      if (nextHop > 5) {
+        orderStatus.textContent = "Wonderful! You hopped through 1, 2, 3, 4 and 5! ⭐";
+        orderNext.disabled = false;
+      } else {
+        orderStatus.textContent = `Great hop! Now find ${nextHop}.`;
+      }
+    });
+    orderChoices.appendChild(button);
+  });
+}
+orderNext.addEventListener("click", newNumberHopRound);
+
+const shapeChoices = document.getElementById("shapeChoices");
+const shapeStatus = document.getElementById("shapeStatus");
+const shapePrompt = document.getElementById("shapePrompt");
+const shapeTarget = document.getElementById("shapeTarget");
+const shapeNext = document.getElementById("shapeNext");
+const safariShapes = [
+  { name: "circle", emoji: "🟠" },
+  { name: "square", emoji: "🟦" },
+  { name: "triangle", emoji: "🔺" },
+  { name: "star", emoji: "⭐" }
+];
+let safariTarget;
+
+function newShapeRound() {
+  safariTarget = safariShapes[Math.floor(Math.random() * safariShapes.length)];
+  shapePrompt.textContent = `Can you find the ${safariTarget.name}?`;
+  shapeTarget.textContent = safariTarget.emoji;
+  shapeStatus.textContent = "Tap the matching shape.";
+  shapeNext.disabled = true;
+  shapeChoices.replaceChildren();
+  const choices = [...safariShapes];
+  for (let index = choices.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [choices[index], choices[swapIndex]] = [choices[swapIndex], choices[index]];
+  }
+  choices.forEach(shape => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "preschool-choice shape-choice";
+    const icon = document.createElement("span");
+    icon.className = "shape-choice-icon";
+    icon.textContent = shape.emoji;
+    icon.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.textContent = shape.name;
+    button.append(icon, label);
+    button.setAttribute("aria-label", shape.name);
+    button.addEventListener("click", () => {
+      shapeChoices.querySelectorAll("button").forEach(option => {
+        option.disabled = true;
+        if (option.getAttribute("aria-label") === safariTarget.name) {
+          option.classList.add("preschool-correct");
+        }
+      });
+      if (shape.name === safariTarget.name) {
+        shapeStatus.textContent = `You found the ${safariTarget.name}! Great spotting! ⭐`;
+      } else {
+        button.classList.add("preschool-try-again");
+        shapeStatus.textContent = `Good try! The ${safariTarget.name} is the ${safariTarget.name === "circle" ? "orange round one" : safariTarget.name === "square" ? "blue one" : safariTarget.name === "triangle" ? "red pointy one" : "sparkly one"}.`;
+      }
+      shapeNext.disabled = false;
+    });
+    shapeChoices.appendChild(button);
+  });
+}
+shapeNext.addEventListener("click", newShapeRound);
 
