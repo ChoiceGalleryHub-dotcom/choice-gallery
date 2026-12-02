@@ -55,14 +55,14 @@
       <h2 id="sudokuTitle">Sudoku</h2>
       <button class="game-back" type="button" data-back>← All games</button>
     </div>
-    <label class="sudoku-difficulty">
-      Difficulty
-      <select id="sudokuDifficulty" aria-label="Sudoku difficulty">
-        <option value="easy">Easy</option>
-        <option value="medium">Medium</option>
-        <option value="hard">Hard</option>
-      </select>
-    </label>
+    <div class="sudoku-difficulty">
+      <span>Choose your level</span>
+      <div class="difficulty-pills" role="group" aria-label="Sudoku difficulty">
+        <button class="difficulty-pill" type="button" data-sudoku-difficulty="easy" aria-pressed="true"><span aria-hidden="true">🍀</span> Easy</button>
+        <button class="difficulty-pill" type="button" data-sudoku-difficulty="medium" aria-pressed="false"><span aria-hidden="true">🚀</span> Medium</button>
+        <button class="difficulty-pill" type="button" data-sudoku-difficulty="hard" aria-pressed="false"><span aria-hidden="true">🧠</span> Hard</button>
+      </div>
+    </div>
     <p class="game-status" id="sudokuStatus" aria-live="polite">Select a square, then choose a number to highlight it.</p>
     <div class="number-tracker">
       <span>Highlight number</span>

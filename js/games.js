@@ -5,7 +5,8 @@ const sudokuView = document.getElementById("sudokuView");
 const ticView = document.getElementById("ticView");
 const sudokuBoard = document.getElementById("sudokuBoard");
 const sudokuStatus = document.getElementById("sudokuStatus");
-const sudokuDifficulty = document.getElementById("sudokuDifficulty");
+const difficultyButtons = document.querySelectorAll("[data-sudoku-difficulty]");
+const numberPad = document.getElementById("numberPad");
 const numberTracker = document.getElementById("numberTracker");
 const ticBoard = document.getElementById("ticBoard");
 const ticStatus = document.getElementById("ticStatus");
@@ -130,18 +131,23 @@ let sudokuSolution = [];
 let sudokuValues = [];
 let selectedCell = -1;
 let activeDigit = 0;
+let currentDifficulty = "easy";
+
+function updateActiveDigitButtons() {
+  numberTracker.querySelectorAll("button").forEach(button => {
+    button.setAttribute("aria-pressed", String(Number(button.textContent) === activeDigit));
+  });
+}
 
 function resetSudoku() {
-  const puzzle = sudokuPuzzles[sudokuDifficulty.value];
+  const puzzle = sudokuPuzzles[currentDifficulty];
   sudokuStart = puzzle.puzzle;
   sudokuSolution = puzzle.solution;
   sudokuValues = sudokuStart.join("").split("").map(Number);
   selectedCell = sudokuValues.findIndex(value => value === 0);
   activeDigit = 0;
-  numberTracker.querySelectorAll("button").forEach(button => {
-    button.setAttribute("aria-pressed", "false");
-  });
-  sudokuStatus.textContent = `New ${sudokuDifficulty.value} puzzle. Select a square or tap a number to highlight its track.`;
+  updateActiveDigitButtons();
+  sudokuStatus.textContent = `New ${currentDifficulty} puzzle. Select a square or tap a number to highlight its track.`;
   drawSudoku();
 }
 function drawSudoku() {
@@ -157,7 +163,6 @@ function drawSudoku() {
     cell.setAttribute("aria-label", `Row ${row + 1}, column ${column + 1}, ${value ? (startingDigits[index] !== "0" ? "given " : "entered ") + value : "empty"}`);
     if (startingDigits[index] !== "0") {
       cell.classList.add("given");
-      cell.disabled = true;
     }
     if (selectedCell === index) cell.classList.add("selected");
     if (selectedCell >= 0) {
@@ -173,9 +178,23 @@ function drawSudoku() {
     if (activeDigit && value === activeDigit) cell.classList.add("digit-match");
     cell.addEventListener("click", () => {
       selectedCell = index;
+      if (value) {
+        activeDigit = value;
+        updateActiveDigitButtons();
+        sudokuStatus.textContent = `Showing every ${value} and this square's row, column and box.`;
+      }
       drawSudoku();
     });
     sudokuBoard.appendChild(cell);
+  });
+  numberPad.querySelectorAll("button").forEach(button => {
+    const digit = Number(button.textContent);
+    const complete = sudokuValues.filter(value => value === digit).length === 9;
+    button.classList.toggle("number-complete", complete);
+    button.setAttribute("aria-label", complete
+      ? `Number ${digit} complete`
+      : `Enter ${digit} in the selected square`);
+    button.title = complete ? `All nine ${digit}s are filled` : `Enter ${digit}`;
   });
 }
 function findDigitConflict(index, value) {
@@ -206,18 +225,14 @@ function enterSudokuNumber(value) {
     activeDigit = value;
     sudokuStatus.textContent = `There is already a ${value} in this ${conflict}. Choose a different number or square.`;
     drawSudoku();
-    numberTracker.querySelectorAll("button").forEach(button => {
-      button.setAttribute("aria-pressed", String(Number(button.textContent) === activeDigit));
-    });
+    updateActiveDigitButtons();
     return;
   }
   sudokuValues[selectedCell] = value;
   activeDigit = value;
   sudokuStatus.textContent = `Entered ${value}. Matching ${value}s are highlighted across the puzzle.`;
   drawSudoku();
-  numberTracker.querySelectorAll("button").forEach(button => {
-    button.setAttribute("aria-pressed", String(Number(button.textContent) === activeDigit));
-  });
+  updateActiveDigitButtons();
 }
 for (let value = 1; value <= 9; value += 1) {
   const trackerButton = document.createElement("button");
@@ -227,9 +242,7 @@ for (let value = 1; value <= 9; value += 1) {
   trackerButton.setAttribute("aria-pressed", "false");
   trackerButton.addEventListener("click", () => {
     activeDigit = activeDigit === value ? 0 : value;
-    numberTracker.querySelectorAll("button").forEach(button => {
-      button.setAttribute("aria-pressed", String(Number(button.textContent) === activeDigit));
-    });
+    updateActiveDigitButtons();
     sudokuStatus.textContent = activeDigit
       ? `Showing every ${activeDigit} and the selected square's row, column and box.`
       : "Number highlighting cleared.";
@@ -244,7 +257,15 @@ for (let value = 1; value <= 9; value += 1) {
   entryButton.addEventListener("click", () => enterSudokuNumber(value));
   document.getElementById("numberPad").appendChild(entryButton);
 }
-sudokuDifficulty.addEventListener("change", resetSudoku);
+difficultyButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    currentDifficulty = button.dataset.sudokuDifficulty;
+    difficultyButtons.forEach(option => {
+      option.setAttribute("aria-pressed", String(option === button));
+    });
+    resetSudoku();
+  });
+});
 document.getElementById("eraseNumber").addEventListener("click", () => {
   if (selectedCell >= 0 && sudokuStart.join("")[selectedCell] === "0") {
     sudokuValues[selectedCell] = 0;
