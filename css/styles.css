@@ -1656,3 +1656,23 @@ button.game-card {
     min-height: 98px;
   }
 }
+
+.preschool-game {
+  color: #172033;
+  color-scheme: light;
+}
+
+.preschool-game .game-toolbar h2,
+.preschool-game .preschool-prompt,
+.preschool-game .preschool-status {
+  color: #172033;
+}
+
+body.dark .preschool-card {
+  color: #172033;
+}
+
+body.dark .preschool-card h2,
+body.dark .preschool-card p {
+  color: #39435b;
+}
