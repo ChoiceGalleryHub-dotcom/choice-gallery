@@ -134,7 +134,9 @@ let activeDigit = 0;
 let currentDifficulty = "easy";
 
 function updateActiveDigitButtons() {
-  updateActiveDigitButtons();
+  numberTracker.querySelectorAll("button").forEach(button => {
+    button.setAttribute("aria-pressed", String(Number(button.textContent) === activeDigit));
+  });
 }
 
 function resetSudoku() {
