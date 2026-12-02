@@ -1196,7 +1196,7 @@ button.game-card {
 .sudoku-cell.given {
   background: color-mix(in srgb, var(--navy) 8%, var(--surface));
   font-weight: 800;
-  cursor: default;
+  cursor: pointer;
 }
 
 .sudoku-cell.selected {
@@ -1233,21 +1233,49 @@ button.game-card {
 
 .sudoku-difficulty {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   margin-bottom: 14px;
   color: var(--heading);
-  font-weight: 700;
+  font-weight: 800;
+  text-align: center;
 }
 
-.sudoku-difficulty select {
-  min-height: 42px;
-  padding: 7px 34px 7px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+.difficulty-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+
+.difficulty-pill {
+  display: inline-flex;
+  min-width: 102px;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
   background: var(--surface);
   color: var(--heading);
+  box-shadow: inset 0 -3px 0 rgba(23, 32, 51, .07);
   font: inherit;
+  cursor: pointer;
+  transition: transform .15s ease, background-color .15s ease, color .15s ease;
+}
+
+.difficulty-pill:hover {
+  transform: translateY(-2px);
+}
+
+.difficulty-pill[aria-pressed="true"] {
+  border-color: var(--navy);
+  background: var(--orange);
+  color: #172033;
+  box-shadow: 0 3px 0 var(--navy);
 }
 
 .number-tracker {
@@ -1315,6 +1343,13 @@ button.game-card {
   color: var(--heading);
   font-weight: 700;
   cursor: pointer;
+}
+
+.game-number-pad button.number-complete {
+  border-color: var(--navy);
+  background: #172033;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--orange);
 }
 
 .game-number-pad button:hover,
