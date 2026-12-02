@@ -7,6 +7,7 @@ const sudokuBoard = document.getElementById("sudokuBoard");
 const sudokuStatus = document.getElementById("sudokuStatus");
 const ticBoard = document.getElementById("ticBoard");
 const ticStatus = document.getElementById("ticStatus");
+document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 function showPicker() {
   picker.hidden = false;
