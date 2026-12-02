@@ -438,14 +438,14 @@ function addNumberChoices(container, onChoose) {
   }
 }
 
-function showNumberAnswer(container, chosen, answer, status, message, nextButton) {
+function showNumberAnswer(container, selectedNumber, selectedButton, answer, status, message, nextButton) {
   container.querySelectorAll("button").forEach(button => {
     const number = Number(button.textContent);
     button.disabled = true;
     if (number === answer) button.classList.add("preschool-correct");
   });
-  if (chosen !== answer) chosen.classList.add("preschool-try-again");
-  status.textContent = chosen === answer
+  if (selectedNumber !== answer) selectedButton.classList.add("preschool-try-again");
+  status.textContent = selectedNumber === answer
     ? `That's right! ${message} ⭐`
     : `Good try! ${message} ⭐`;
   nextButton.disabled = false;
@@ -481,6 +481,7 @@ function newCountingRound() {
   addNumberChoices(countChoices, (number, button) => {
     showNumberAnswer(
       countChoices,
+      number,
       button,
       countingAnswer,
       countStatus,
@@ -533,6 +534,7 @@ function newFruitRound() {
   addNumberChoices(addChoices, (number, button) => {
     showNumberAnswer(
       addChoices,
+      number,
       button,
       fruitAnswer,
       addStatus,
