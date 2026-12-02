@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Play Sudoku at easy, medium or hard levels, or challenge the computer to Tic-Tac-Toe on Choice Gallery.">
+  <meta name="description" content="Play free counting, addition and number games for ages 3–5, plus Sudoku and Tic-Tac-Toe on Choice Gallery.">
   <meta name="theme-color" content="#172033">
-  <title>Free Sudoku &amp; Tic-Tac-Toe | Choice Gallery</title>
+  <title>Free Kids’ Math Games &amp; Puzzles | Choice Gallery</title>
   <link rel="canonical" href="https://choicegalleryhub-dotcom.github.io/choice-gallery/games.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Choice Gallery">
   <meta property="og:locale" content="en_GB">
-  <meta property="og:title" content="Free Sudoku &amp; Tic-Tac-Toe | Choice Gallery">
-  <meta property="og:description" content="Play Sudoku at easy, medium or hard levels, or challenge the computer to Tic-Tac-Toe on Choice Gallery.">
+  <meta property="og:title" content="Free Kids’ Math Games &amp; Puzzles | Choice Gallery">
+  <meta property="og:description" content="Play free counting, addition and number games for ages 3–5, plus Sudoku and Tic-Tac-Toe on Choice Gallery.">
   <meta property="og:url" content="https://choicegalleryhub-dotcom.github.io/choice-gallery/games.html">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Free Sudoku &amp; Tic-Tac-Toe | Choice Gallery">
-  <meta name="twitter:description" content="Play Sudoku at easy, medium or hard levels, or challenge the computer to Tic-Tac-Toe on Choice Gallery.">
+  <meta name="twitter:title" content="Free Kids’ Math Games &amp; Puzzles | Choice Gallery">
+  <meta name="twitter:description" content="Play free counting, addition and number games for ages 3–5, plus Sudoku and Tic-Tac-Toe on Choice Gallery.">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -44,8 +44,8 @@
 
 <main class="games-main">
   <header class="games-heading">
-    <h1>Free Sudoku and Tic-Tac-Toe games</h1>
-    <p>Play Sudoku on Easy, Medium or Hard, or challenge the computer to Tic-Tac-Toe.</p>
+    <h1>Free games for kids: puzzles, numbers and shapes</h1>
+    <p>Count objects, add fruit totals up to five, put numbers in order and spot shapes. Sudoku and Tic-Tac-Toe are here too.</p>
   </header>
 
   <section class="game-picker" id="gamePicker" aria-label="Choose a game">
@@ -58,6 +58,31 @@
       <span class="game-card-icon" aria-hidden="true">⭕</span>
       <h2>Tic-Tac-Toe</h2>
       <p>Play as X and try to beat the computer playing O.</p>
+    </button>
+    <h2 class="game-picker-heading">Little learners · ages 3–5</h2>
+    <button class="game-card preschool-card" type="button" data-open-game="count">
+      <span class="game-card-icon" aria-hidden="true">🐻</span>
+      <span class="age-pill">Ages 3–5</span>
+      <h2>Count the Critters</h2>
+      <p>Count the friendly animals and tap the matching number, from 1 to 5.</p>
+    </button>
+    <button class="game-card preschool-card" type="button" data-open-game="add">
+      <span class="game-card-icon" aria-hidden="true">🍎</span>
+      <span class="age-pill">Ages 3–5</span>
+      <h2>Fruit Basket Add-Up</h2>
+      <p>Count two little fruit groups and find the total. Every answer is 5 or less.</p>
+    </button>
+    <button class="game-card preschool-card" type="button" data-open-game="order">
+      <span class="game-card-icon" aria-hidden="true">🦋</span>
+      <span class="age-pill">Ages 3–5</span>
+      <h2>Number Hop</h2>
+      <p>Help the butterfly hop through the numbers in order, from 1 to 5.</p>
+    </button>
+    <button class="game-card preschool-card" type="button" data-open-game="shapes">
+      <span class="game-card-icon" aria-hidden="true">🔺</span>
+      <span class="age-pill">Ages 3–5</span>
+      <h2>Shape Safari</h2>
+      <p>Find the circle, square, triangle or star in a colourful shape hunt.</p>
     </button>
   </section>
 
@@ -107,7 +132,54 @@
     </div>
   </section>
 
-  <p class="game-suggestions"><strong>More games could join later:</strong> Memory Match, a word search, or a quick 2048-style number puzzle.</p>
+  <section class="game-view game-panel preschool-game" id="countView" aria-labelledby="countTitle" hidden>
+    <div class="game-toolbar">
+      <h2 id="countTitle">Count the Critters</h2>
+      <button class="game-back" type="button" data-back>← All games</button>
+    </div>
+    <p class="preschool-prompt" id="countPrompt">How many animals can you see?</p>
+    <div class="preschool-objects" id="countObjects" role="img" aria-label="Count the animals"></div>
+    <p class="preschool-status" id="countStatus" aria-live="polite">Tap the number that matches.</p>
+    <div class="preschool-choices" id="countChoices" role="group" aria-label="Choose how many animals"></div>
+    <button class="game-action primary-action preschool-next" id="countNext" type="button">Next puzzle</button>
+  </section>
+
+  <section class="game-view game-panel preschool-game" id="addView" aria-labelledby="addTitle" hidden>
+    <div class="game-toolbar">
+      <h2 id="addTitle">Fruit Basket Add-Up</h2>
+      <button class="game-back" type="button" data-back>← All games</button>
+    </div>
+    <p class="preschool-prompt" id="addPrompt">How many pieces of fruit altogether?</p>
+    <div class="preschool-objects addition-objects" id="addObjects" role="img" aria-label="Count both fruit groups"></div>
+    <p class="preschool-status" id="addStatus" aria-live="polite">Count the fruit, then tap the total.</p>
+    <div class="preschool-choices" id="addChoices" role="group" aria-label="Choose the total"></div>
+    <button class="game-action primary-action preschool-next" id="addNext" type="button">Next sum</button>
+  </section>
+
+  <section class="game-view game-panel preschool-game" id="orderView" aria-labelledby="orderTitle" hidden>
+    <div class="game-toolbar">
+      <h2 id="orderTitle">Number Hop</h2>
+      <button class="game-back" type="button" data-back>← All games</button>
+    </div>
+    <p class="preschool-prompt">Tap the numbers in order from 1 to 5.</p>
+    <p class="preschool-status" id="orderStatus" aria-live="polite">Which number comes first? Tap 1.</p>
+    <div class="preschool-choices number-hop-choices" id="orderChoices" role="group" aria-label="Tap numbers from 1 to 5 in order"></div>
+    <button class="game-action primary-action preschool-next" id="orderNext" type="button">New number trail</button>
+  </section>
+
+  <section class="game-view game-panel preschool-game" id="shapesView" aria-labelledby="shapesTitle" hidden>
+    <div class="game-toolbar">
+      <h2 id="shapesTitle">Shape Safari</h2>
+      <button class="game-back" type="button" data-back>← All games</button>
+    </div>
+    <p class="preschool-prompt" id="shapePrompt">Find the shape!</p>
+    <div class="shape-target" id="shapeTarget" aria-hidden="true"></div>
+    <p class="preschool-status" id="shapeStatus" aria-live="polite">Tap the shape with the matching name.</p>
+    <div class="preschool-choices shape-choices" id="shapeChoices" role="group" aria-label="Choose the matching shape"></div>
+    <button class="game-action primary-action preschool-next" id="shapeNext" type="button">Next shape</button>
+  </section>
+
+  <p class="game-suggestions"><strong>Little learner games:</strong> Count the Critters, Fruit Basket Add-Up, Number Hop and Shape Safari are designed for short, playful practice with numbers and shapes up to five.</p>
 </main>
 
 <footer>
