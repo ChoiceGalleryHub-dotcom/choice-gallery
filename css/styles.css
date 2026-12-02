@@ -1443,3 +1443,236 @@ button.game-card {
     font-size: .9rem;
   }
 }
+
+/* Preschool learning games */
+.game-picker-heading {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  color: var(--heading);
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+.preschool-card {
+  background: linear-gradient(145deg, #fff9dc, #fff0f4 55%, #effaff);
+}
+
+.preschool-card:nth-of-type(4n + 1) {
+  background: linear-gradient(145deg, #fff8d6, #ffeaf0);
+}
+
+.preschool-card:nth-of-type(4n + 2) {
+  background: linear-gradient(145deg, #e9fff2, #e9f7ff);
+}
+
+.preschool-card:nth-of-type(4n + 3) {
+  background: linear-gradient(145deg, #eff0ff, #fff0f8);
+}
+
+.preschool-card:nth-of-type(4n + 4) {
+  background: linear-gradient(145deg, #fff2db, #f0edff);
+}
+
+.age-pill {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 9px;
+  padding: 5px 11px;
+  border: 1px solid rgba(23, 32, 51, .14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .82);
+  color: #39435b;
+  font-size: .78rem;
+  font-weight: 900;
+}
+
+.preschool-game {
+  background: linear-gradient(145deg, #fff9e5, #effaff 54%, #fff0f6);
+}
+
+.preschool-prompt {
+  margin: 12px 0;
+  color: var(--heading);
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.preschool-objects {
+  display: flex;
+  min-height: 130px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .12em .22em;
+  margin: 8px auto;
+  color: #172033;
+  font-size: clamp(2.8rem, 12vw, 4.5rem);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.addition-objects {
+  gap: .12em .18em;
+}
+
+.fruit-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 48%;
+  gap: .08em;
+}
+
+.addition-sign {
+  padding: 0 .08em;
+  color: #7c4dff;
+  font-size: .72em;
+  font-weight: 1000;
+}
+
+.preschool-status {
+  min-height: 2.6em;
+  margin: 12px 0;
+  color: var(--heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.preschool-choices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(100%, 500px);
+  gap: 10px;
+  margin: 16px auto;
+}
+
+.preschool-choice {
+  display: flex;
+  min-width: 0;
+  min-height: 72px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 3px solid #d9e2f2;
+  border-radius: 20px;
+  background: #fff;
+  color: #172033;
+  box-shadow: 0 5px 0 rgba(23, 32, 51, .09);
+  font: inherit;
+  font-size: 1.9rem;
+  font-weight: 1000;
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .14s ease, background-color .14s ease;
+}
+
+.preschool-choice:hover:enabled {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 rgba(23, 32, 51, .1);
+}
+
+.preschool-choice:focus-visible {
+  outline: 4px solid #7548e8;
+  outline-offset: 3px;
+}
+
+.preschool-choice:disabled {
+  cursor: default;
+}
+
+.preschool-choice.preschool-correct {
+  border-color: #28a75b;
+  background: #c9f6d5;
+  color: #14532d;
+  box-shadow: 0 4px 0 #80d99b;
+}
+
+.preschool-choice.preschool-try-again {
+  border-color: #f5a267;
+  background: #fff0df;
+  color: #7c3513;
+}
+
+.preschool-next {
+  display: block;
+  min-height: 50px;
+  margin: 12px auto 0;
+  border-radius: 16px;
+  font-size: 1rem;
+}
+
+.preschool-next:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.number-hop-choices {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.shape-target {
+  display: grid;
+  min-height: 125px;
+  place-items: center;
+  font-size: clamp(4rem, 18vw, 6rem);
+  line-height: 1;
+}
+
+.shape-choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 430px;
+}
+
+.shape-choice {
+  min-height: 104px;
+  font-size: 1.15rem;
+  text-transform: capitalize;
+}
+
+.shape-choice-icon {
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .preschool-game {
+    padding: 14px;
+  }
+
+  .preschool-choices {
+    gap: 7px;
+  }
+
+  .preschool-choice {
+    min-height: 64px;
+    border-radius: 16px;
+  }
+
+  .shape-choice {
+    min-height: 98px;
+  }
+}
+
+.preschool-game {
+  color: #172033;
+  color-scheme: light;
+}
+
+.preschool-game .game-toolbar h2,
+.preschool-game .preschool-prompt,
+.preschool-game .preschool-status {
+  color: #172033;
+}
+
+body.dark .preschool-card {
+  color: #172033;
+}
+
+body.dark .preschool-card h2,
+body.dark .preschool-card p {
+  color: #39435b;
+}
