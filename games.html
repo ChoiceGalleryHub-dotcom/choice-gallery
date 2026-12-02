@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Take a quick break with free Sudoku and Tic-Tac-Toe games from Choice Gallery.">
+  <meta name="theme-color" content="#172033">
+  <title>Mini Games | Choice Gallery</title>
+  <link rel="canonical" href="https://choicegalleryhub-dotcom.github.io/choice-gallery/games.html">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="navbar" aria-label="Main navigation">
+    <a class="brand" href="index.html">Choice <span>Gallery</span></a>
+    <div class="header-actions">
+      <div class="nav-links desktop-nav">
+        <a href="index.html#products">Products</a>
+        <a href="games.html" aria-current="page">Games</a>
+        <a href="index.html#about">About</a>
+      </div>
+      <button id="themeToggle" class="round" type="button" aria-label="Switch colour theme">🌙</button>
+      <button id="menuButton" class="round menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html#products">Products</a>
+  <a href="games.html" aria-current="page">Games</a>
+  <a href="index.html#about">About</a>
+  <a href="index.html#privacy">Privacy</a>
+</div>
+
+<main class="games-main">
+  <header class="games-heading">
+    <h1>Take a little game break</h1>
+    <p>Choose a quick puzzle or challenge the computer.</p>
+  </header>
+
+  <section class="game-picker" id="gamePicker" aria-label="Choose a game">
+    <button class="game-card" type="button" data-open-game="sudoku">
+      <span class="game-card-icon" aria-hidden="true">🔢</span>
+      <h2>Sudoku</h2>
+      <p>Fill each row, column and 3 × 3 box with the numbers 1 to 9.</p>
+    </button>
+    <button class="game-card" type="button" data-open-game="tic">
+      <span class="game-card-icon" aria-hidden="true">⭕</span>
+      <h2>Tic-Tac-Toe</h2>
+      <p>Play as X and try to beat the computer playing O.</p>
+    </button>
+  </section>
+
+  <section class="game-view game-panel" id="sudokuView" aria-labelledby="sudokuTitle" hidden>
+    <div class="game-toolbar">
+      <h2 id="sudokuTitle">Sudoku</h2>
+      <button class="game-back" type="button" data-back>← All games</button>
+    </div>
+    <p class="game-status" id="sudokuStatus" aria-live="polite">Select an empty square, then choose a number.</p>
+    <div class="sudoku-board" id="sudokuBoard" role="group" aria-label="Sudoku puzzle"></div>
+    <div class="game-number-pad" id="numberPad" aria-label="Choose a number"></div>
+    <div class="game-actions">
+      <button class="game-action" id="eraseNumber" type="button">Erase</button>
+      <button class="game-action" id="restartSudoku" type="button">Restart puzzle</button>
+      <button class="game-action primary-action" id="checkSudoku" type="button">Check puzzle</button>
+    </div>
+  </section>
+
+  <section class="game-view game-panel" id="ticView" aria-labelledby="ticTitle" hidden>
+    <div class="game-toolbar">
+      <h2 id="ticTitle">Tic-Tac-Toe</h2>
+      <button class="game-back" type="button" data-back>← All games</button>
+    </div>
+    <div class="tic-score" aria-label="Score">
+      <span>You (X): <strong id="humanScore">0</strong></span>
+      <span>Draws: <strong id="drawScore">0</strong></span>
+      <span>Computer (O): <strong id="computerScore">0</strong></span>
+    </div>
+    <p class="game-status" id="ticStatus" aria-live="polite">Your turn. Choose a square to place X.</p>
+    <div class="tic-board" id="ticBoard" role="group" aria-label="Tic-Tac-Toe board"></div>
+    <div class="game-actions">
+      <button class="game-action primary-action" id="newTicRound" type="button">New round</button>
+      <button class="game-action" id="resetTicScore" type="button">Reset score</button>
+    </div>
+  </section>
+
+  <p class="game-suggestions"><strong>More games could join later:</strong> Memory Match, a word search, or a quick 2048-style number puzzle.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a href="index.html">← Back to Choice Gallery</a>
+  </div>
+</footer>
+<script src="js/games.js" defer></script>
+</body>
+</html>
