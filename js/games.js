@@ -3,6 +3,11 @@
 const picker = document.getElementById("gamePicker");
 const sudokuView = document.getElementById("sudokuView");
 const ticView = document.getElementById("ticView");
+const countView = document.getElementById("countView");
+const addView = document.getElementById("addView");
+const orderView = document.getElementById("orderView");
+const shapesView = document.getElementById("shapesView");
+const gameViews = { sudoku: sudokuView, tic: ticView, count: countView, add: addView, order: orderView, shapes: shapesView };
 const sudokuBoard = document.getElementById("sudokuBoard");
 const sudokuStatus = document.getElementById("sudokuStatus");
 const difficultyButtons = document.querySelectorAll("[data-sudoku-difficulty]");
@@ -14,20 +19,24 @@ document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 function showPicker() {
   picker.hidden = false;
-  sudokuView.hidden = true;
-  ticView.hidden = true;
+  Object.values(gameViews).forEach(view => { view.hidden = true; });
   document.querySelector(".games-heading").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 document.querySelectorAll("[data-open-game]").forEach(button => {
   button.addEventListener("click", () => {
+    const game = button.dataset.openGame;
+    const view = gameViews[game];
+    if (!view) return;
     picker.hidden = true;
-    sudokuView.hidden = button.dataset.openGame !== "sudoku";
-    ticView.hidden = button.dataset.openGame !== "tic";
-    if (button.dataset.openGame === "sudoku") drawSudoku();
-    else drawTicBoard();
-    (button.dataset.openGame === "sudoku" ? sudokuView : ticView)
-      .scrollIntoView({ behavior: "smooth", block: "start" });
+    Object.entries(gameViews).forEach(([name, gameView]) => {
+      gameView.hidden = name !== game;
+    });
+    if (game === "sudoku") drawSudoku();
+    else if (game === "tic") drawTicBoard();
+    else if (game === "count") newCountingRound();
+    else if (game === "add") newFruitRound();
+    view.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
 document.querySelectorAll("[data-back]").forEach(button => button.addEventListener("click", showPicker));
@@ -412,3 +421,123 @@ document.getElementById("resetTicScore").addEventListener("click", () => {
   drawTicBoard();
 });
 newTicRound();
+
+// Preschool games use visual prompts and numbers from 1 to 5.
+function addNumberChoices(container, onChoose) {
+  container.replaceChildren();
+  for (let number = 1; number <= 5; number += 1) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "preschool-choice";
+    button.textContent = number;
+    button.setAttribute("aria-label", `Choose number ${number}`);
+    button.addEventListener("click", () => onChoose(number, button));
+    container.appendChild(button);
+  }
+}
+
+function showNumberAnswer(container, chosen, answer, status, message, nextButton) {
+  container.querySelectorAll("button").forEach(button => {
+    const number = Number(button.textContent);
+    button.disabled = true;
+    if (number === answer) button.classList.add("preschool-correct");
+  });
+  if (chosen !== answer) chosen.classList.add("preschool-try-again");
+  status.textContent = chosen === answer
+    ? `That's right! ${message} ⭐`
+    : `Good try! ${message} ⭐`;
+  nextButton.disabled = false;
+}
+
+const countObjects = document.getElementById("countObjects");
+const countChoices = document.getElementById("countChoices");
+const countStatus = document.getElementById("countStatus");
+const countNext = document.getElementById("countNext");
+const countingAnimals = [
+  { emoji: "🐻", name: "bears" },
+  { emoji: "🐸", name: "frogs" },
+  { emoji: "🐰", name: "bunnies" },
+  { emoji: "🐥", name: "chicks" },
+  { emoji: "🐙", name: "octopuses" }
+];
+let countingAnswer = 1;
+
+function newCountingRound() {
+  const animal = countingAnimals[Math.floor(Math.random() * countingAnimals.length)];
+  countingAnswer = Math.floor(Math.random() * 5) + 1;
+  document.getElementById("countPrompt").textContent = `How many ${animal.name} can you see?`;
+  countObjects.replaceChildren();
+  countObjects.setAttribute("aria-label", `${countingAnswer} ${animal.name}`);
+  for (let index = 0; index < countingAnswer; index += 1) {
+    const object = document.createElement("span");
+    object.textContent = animal.emoji;
+    object.setAttribute("aria-hidden", "true");
+    countObjects.appendChild(object);
+  }
+  countStatus.textContent = "Count the animals, then tap a number.";
+  countNext.disabled = true;
+  addNumberChoices(countChoices, (number, button) => {
+    showNumberAnswer(
+      countChoices,
+      button,
+      countingAnswer,
+      countStatus,
+      `There are ${countingAnswer} ${animal.name}!`,
+      countNext
+    );
+  });
+}
+countNext.addEventListener("click", newCountingRound);
+
+const addObjects = document.getElementById("addObjects");
+const addChoices = document.getElementById("addChoices");
+const addStatus = document.getElementById("addStatus");
+const addNext = document.getElementById("addNext");
+const fruits = [
+  { emoji: "🍎", name: "apples" },
+  { emoji: "🍐", name: "pears" },
+  { emoji: "🍊", name: "oranges" },
+  { emoji: "🍓", name: "strawberries" }
+];
+let fruitAnswer = 2;
+
+function fruitGroup(amount, fruit) {
+  const group = document.createElement("span");
+  group.className = "fruit-group";
+  group.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < amount; index += 1) {
+    const piece = document.createElement("span");
+    piece.textContent = fruit.emoji;
+    group.appendChild(piece);
+  }
+  return group;
+}
+
+function newFruitRound() {
+  const fruit = fruits[Math.floor(Math.random() * fruits.length)];
+  const first = Math.floor(Math.random() * 4) + 1;
+  const second = Math.floor(Math.random() * (5 - first)) + 1;
+  fruitAnswer = first + second;
+  addObjects.replaceChildren();
+  addObjects.setAttribute("aria-label", `${first} ${fruit.name} plus ${second} ${fruit.name}`);
+  addObjects.append(fruitGroup(first, fruit));
+  const plus = document.createElement("span");
+  plus.className = "addition-sign";
+  plus.textContent = "+";
+  plus.setAttribute("aria-hidden", "true");
+  addObjects.append(plus, fruitGroup(second, fruit));
+  addStatus.textContent = "Count both groups. How many altogether?";
+  addNext.disabled = true;
+  addNumberChoices(addChoices, (number, button) => {
+    showNumberAnswer(
+      addChoices,
+      button,
+      fruitAnswer,
+      addStatus,
+      `${first} plus ${second} makes ${fruitAnswer}!`,
+      addNext
+    );
+  });
+}
+addNext.addEventListener("click", newFruitRound);
+
