@@ -55,9 +55,22 @@
       <h2 id="sudokuTitle">Sudoku</h2>
       <button class="game-back" type="button" data-back>← All games</button>
     </div>
-    <p class="game-status" id="sudokuStatus" aria-live="polite">Select an empty square, then choose a number.</p>
+    <label class="sudoku-difficulty">
+      Difficulty
+      <select id="sudokuDifficulty" aria-label="Sudoku difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </label>
+    <p class="game-status" id="sudokuStatus" aria-live="polite">Select a square, then choose a number to highlight it.</p>
+    <div class="number-tracker">
+      <span>Highlight number</span>
+      <div class="number-tracker-buttons" id="numberTracker" role="group" aria-label="Highlight every matching number"></div>
+    </div>
     <div class="sudoku-board" id="sudokuBoard" role="group" aria-label="Sudoku puzzle"></div>
-    <div class="game-number-pad" id="numberPad" aria-label="Choose a number"></div>
+    <p class="number-pad-label">Enter a number in the selected empty square</p>
+    <div class="game-number-pad" id="numberPad" aria-label="Enter a number"></div>
     <div class="game-actions">
       <button class="game-action" id="eraseNumber" type="button">Erase</button>
       <button class="game-action" id="restartSudoku" type="button">Restart puzzle</button>
