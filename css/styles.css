@@ -1952,7 +1952,7 @@ body.dark .sudoku-leaderboard li {
 .uno-red { background: #d8414e; color: #fff; }.uno-green { background: #2c9a67; color: #fff; }.uno-blue { background: #3475d1; color: #fff; }.uno-yellow { background: #e2b62d; color: #28210f; }.uno-wild { background: linear-gradient(135deg,#d8414e 25%,#3475d1 25% 50%,#2c9a67 50% 75%,#e2b62d 75%); color: #fff; }
 .uno-colors { display: flex; gap: 8px; margin: 12px 0; }.uno-colors[hidden] { display: none; }.uno-color { padding: 8px 14px; border: 0; border-radius: 20px; font-weight: 900; cursor: pointer; }
 body.dark .extra-game-area { color: #f5f7fb; }
-body.dark .extra-game-area > p,.extra-game-area .extra-status { color: #37445c; }
+body.dark .extra-game-area > p,body.dark .extra-game-area .extra-status { color: #d8dfeb; }
 body.dark .extra-game-area input { background: #172033; color: #f5f7fb; }
 @media(max-width:600px) {
   .picross-head { grid-template-columns: repeat(5, min(10vw,42px)); margin-left: 45px; }
