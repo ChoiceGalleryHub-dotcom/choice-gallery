@@ -1894,3 +1894,73 @@ body.dark .sudoku-leaderboard li {
     flex: 1 1 auto;
   }
 }
+
+
+/* Classic browser games */
+.classic-game-card { min-height: 245px; }
+.extra-games-panel { color: #172033; }
+.extra-game-area { color: #172033; }
+.extra-game-area > p { color: #536078; }
+.extra-status { min-height: 1.5em; margin: 14px 0; color: #263550; font-weight: 800; }
+.extra-game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 12px 0; }
+.extra-game-area input { min-height: 44px; max-width: 100%; padding: 8px 12px; border: 2px solid #cbd7ee; border-radius: 12px; color: #172033; background: #fff; }
+.picross-head { display: grid; grid-template-columns: repeat(5, 42px); width: max-content; margin-left: 58px; text-align: center; font-size: .78rem; font-weight: 800; }
+.picross-head span { min-height: 43px; display: grid; place-items: end center; }
+.picross-body { display: flex; gap: 8px; align-items: center; }
+.picross-rows { display: grid; grid-template-rows: repeat(5, 42px); width: 48px; text-align: right; align-items: center; font-weight: 800; }
+.picross-grid { display: grid; grid-template-columns: repeat(5, 42px); gap: 3px; }
+.picross-cell { height: 42px; border: 1px solid #9aa8be; border-radius: 7px; background: #fff; color: #263550; font-size: 1.4rem; cursor: pointer; }
+.picross-cell.marked { background: #4759c4; color: #fff; }
+.mine-grid { display: grid; grid-template-columns: repeat(8, minmax(34px, 48px)); gap: 4px; width: max-content; max-width: 100%; margin: 14px auto; }
+.mine-grid button { aspect-ratio: 1; min-width: 0; border: 1px solid #9aa8be; border-radius: 7px; background: #dce6f5; color: #172033; font-weight: 900; cursor: pointer; }
+.mine-grid button:disabled { cursor: default; }
+.mine-grid button:nth-child(3n) { color: #315ac8; }
+.tile2048-grid { display: grid; grid-template-columns: repeat(4, minmax(54px, 86px)); gap: 8px; width: max-content; max-width: 100%; margin: 14px auto; padding: 9px; border-radius: 15px; background: #9c8f80; }
+.tile2048-cell { display: grid; aspect-ratio: 1; place-items: center; border-radius: 9px; background: #eee4da; color: #594f45; font-size: clamp(1.2rem, 5vw, 2rem); font-weight: 900; }
+.tile-0 { background: #cbbfb2; }
+.tile-2 { background: #eee4da; }.tile-4 { background: #ede0c8; }.tile-8 { background: #f2b179; color: #fff; }.tile-16 { background: #f59563; color: #fff; }.tile-32,.tile-64 { background: #f67c5f; color: #fff; }.tile-128,.tile-256,.tile-512,.tile-1024,.tile-2048 { background: #edcf72; color: #fff; }
+.direction-pad { display: grid; grid-template-columns: repeat(3, 56px); gap: 5px; justify-content: center; margin: 12px; }
+.direction-pad button { min-height: 48px; border: 1px solid #cbd7ee; border-radius: 12px; background: #fff; font-size: 1.25rem; cursor: pointer; }
+.direction-pad button:first-child { grid-column: 2; }
+.direction-pad button:nth-child(2) { grid-column: 1; }
+.direction-pad button:nth-child(3) { grid-column: 2; }
+.direction-pad button:nth-child(4) { grid-column: 3; grid-row: 2; }
+.guess-board { display: grid; gap: 5px; width: max-content; margin: 15px auto; }
+.guess-row { display: flex; gap: 5px; }
+.guess-cell { display: grid; width: 48px; height: 48px; place-items: center; border: 2px solid #cbd2dc; font-weight: 900; font-size: 1.2rem; }
+.guess-cell.exact { background: #58a86a; color: #fff; border-color: #58a86a; }.guess-cell.present { background: #d6b545; color: #fff; border-color: #d6b545; }.guess-cell.absent { background: #6e7785; color: #fff; border-color: #6e7785; }
+.connections-grid { display: grid; grid-template-columns: repeat(4, minmax(70px, 1fr)); gap: 8px; max-width: 680px; margin: 14px auto; }
+.connection-word { min-height: 64px; padding: 6px; border: 1px solid #cad3e0; border-radius: 12px; background: #fff7e6; color: #263550; font-weight: 800; cursor: pointer; }
+.connection-word.selected { background: #d7dcff; border-color: #6674dc; }
+.crossword-layout { display: flex; flex-wrap: wrap; gap: 30px; }
+.crossword-layout ol { padding-left: 24px; }
+.crossword-grid { display: grid; grid-template-columns: repeat(3, 52px); gap: 2px; width: max-content; margin: 12px auto; }
+.crossword-cell { width: 52px; height: 52px; padding: 0 !important; border-radius: 0 !important; text-align: center; font-size: 1.25rem; font-weight: 900; }
+.word-rack { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin: 14px; }
+.word-rack span { display: grid; width: 46px; height: 50px; place-items: center; border: 1px solid #c5a764; border-radius: 9px; background: #fae9b2; color: #40371f; font-size: 1.25rem; font-weight: 900; box-shadow: 0 3px 0 #cfb875; }
+.solitaire-top,.solitaire-tableau,.spider-tableau { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin: 12px 0; }
+.solitaire-pile,.spider-pile { display: flex; min-width: 54px; min-height: 76px; flex-direction: column; gap: 4px; align-items: center; padding: 5px; border: 1px dashed #9aa8be; border-radius: 9px; background: #eaf2ee; color: #172033; cursor: pointer; }
+.tableau-pile,.spider-pile { min-width: 58px; max-width: 92px; min-height: 95px; align-items: center; overflow-wrap: anywhere; }
+.sol-card { display: inline-block; min-width: 42px; padding: 5px; border: 1px solid #c5cbd5; border-radius: 6px; background: #fff; color: #172033; font-weight: 900; }
+.sol-card.red { color: #c0394b; }.sol-card.facedown { background: #354b88; color: #fff; }.sol-card.chosen,.mahjong-tile.chosen { outline: 3px solid #ff9900; }
+.empty-slot { display: grid; min-height: 55px; place-items: center; color: #8591a3; font-weight: 900; }
+.mahjong-grid { display: grid; grid-template-columns: repeat(9, minmax(36px, 58px)); gap: 5px; justify-content: center; margin: 14px auto; }
+.mahjong-tile { min-height: 52px; border: 1px solid #c5cbd5; border-radius: 8px; background: linear-gradient(#fff,#e6f2e7); font-size: 1.5rem; cursor: pointer; box-shadow: 0 2px 0 #cbd5c9; }
+.uno-hand { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0; }
+.uno-card { min-width: 75px; min-height: 82px; border: 3px solid #fff; border-radius: 13px; color: #fff; font-weight: 900; box-shadow: 0 3px 9px #0002; }
+.uno-card:disabled { opacity: .48; }
+.uno-red { background: #d8414e; color: #fff; }.uno-green { background: #2c9a67; color: #fff; }.uno-blue { background: #3475d1; color: #fff; }.uno-yellow { background: #e2b62d; color: #28210f; }.uno-wild { background: linear-gradient(135deg,#d8414e 25%,#3475d1 25% 50%,#2c9a67 50% 75%,#e2b62d 75%); color: #fff; }
+.uno-colors { display: flex; gap: 8px; margin: 12px 0; }.uno-colors[hidden] { display: none; }.uno-color { padding: 8px 14px; border: 0; border-radius: 20px; font-weight: 900; cursor: pointer; }
+body.dark .extra-game-area { color: #f5f7fb; }
+body.dark .extra-game-area > p,body.dark .extra-game-area .extra-status { color: #d8dfeb; }
+body.dark .extra-game-area input { background: #172033; color: #f5f7fb; }
+@media(max-width:600px) {
+  .picross-head { grid-template-columns: repeat(5, min(10vw,42px)); margin-left: 45px; }
+  .picross-grid { grid-template-columns: repeat(5, min(10vw,42px)); }
+  .picross-cell { height: min(10vw,42px); }
+  .picross-rows { grid-template-rows: repeat(5,min(10vw,42px)); width: 38px; font-size: .82rem; }
+  .connections-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .mahjong-grid { grid-template-columns: repeat(6,minmax(38px,1fr)); }
+  .solitaire-tableau,.spider-tableau { gap: 4px; }
+  .tableau-pile,.spider-pile { min-width: calc((100vw - 92px) / 7); max-width: calc((100vw - 92px) / 7); }
+}
