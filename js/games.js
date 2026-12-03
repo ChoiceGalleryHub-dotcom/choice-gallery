@@ -368,6 +368,7 @@ function sudokuIsSolved() {
 
 function finishSudoku() {
   if (sudokuWon) return;
+  clearPendingGameWin();
   sudokuWon = true;
   pauseSudokuTimer();
   const finishTime = formatSudokuTime();
@@ -377,6 +378,7 @@ function finishSudoku() {
   sudokuWinHeadline.textContent = activeSudokuPlayerName ? `You did it, ${activeSudokuPlayerName}!` : "Sudoku superstar!";
   sudokuWinRecordStatus.textContent = activeSudokuPlayerName ? "Add this win to your name when you’re ready." : "Save or choose a nickname above to record your win.";
   sudokuWinBanner.hidden = false;
+  prepareGameWin("sudoku");
   sudokuStatus.textContent = `Puzzle complete in ${finishTime}. You're a Sudoku superstar!`;
   sudokuWinWavePending = true;
   document.getElementById("eraseNumber").disabled = true;
@@ -626,6 +628,7 @@ function finishTicRound(mark) {
   if (mark === "X") {
     ticScores.human += 1;
     ticStatus.textContent = "You win this round!";
+    prepareGameWin("tic");
   } else if (mark === "O") {
     ticScores.computer += 1;
     ticStatus.textContent = "The computer wins this round.";
@@ -662,20 +665,17 @@ function minimax(board, isComputer, depth = 0) {
 }
 function playComputer() {
   if (ticFinished) return;
-  let bestScore = -Infinity;
-  let choices = [];
-  for (let index = 0; index < ticValues.length; index += 1) {
-    if (ticValues[index]) continue;
+  const available = ticValues.map((mark, index) => mark ? -1 : index).filter(index => index >= 0);
+  const scored = available.map(index => {
     ticValues[index] = "O";
     const score = minimax(ticValues, false, 1);
     ticValues[index] = "";
-    if (score > bestScore) {
-      bestScore = score;
-      choices = [index];
-    } else if (score === bestScore) {
-      choices.push(index);
-    }
-  }
+    return { index, score };
+  });
+  const bestScore = Math.max(...scored.map(move => move.score));
+  const strongest = scored.filter(move => move.score === bestScore).map(move => move.index);
+  // Medium play: often chooses a strong move, but sometimes makes a mistake a player can use.
+  const choices = Math.random() < 0.6 ? strongest : available;
   if (choices.length) ticValues[choices[Math.floor(Math.random() * choices.length)]] = "O";
   const result = winner(ticValues);
   if (result) return finishTicRound(result);
@@ -714,7 +714,7 @@ function addNumberChoices(container, onChoose) {
   }
 }
 
-function showNumberAnswer(container, selectedNumber, selectedButton, answer, status, message, nextButton) {
+function showNumberAnswer(container, selectedNumber, selectedButton, answer, status, message, nextButton, gameKey) {
   container.querySelectorAll("button").forEach(button => {
     const number = Number(button.textContent);
     button.disabled = true;
@@ -724,6 +724,7 @@ function showNumberAnswer(container, selectedNumber, selectedButton, answer, sta
   status.textContent = selectedNumber === answer
     ? `That's right! ${message} ⭐`
     : `Good try! ${message} ⭐`;
+  if (selectedNumber === answer && gameKey) prepareGameWin(gameKey);
   nextButton.disabled = false;
 }
 
@@ -762,7 +763,8 @@ function newCountingRound() {
       countingAnswer,
       countStatus,
       `There are ${countingAnswer} ${animal.name}!`,
-      countNext
+      countNext,
+      "count"
     );
   });
 }
@@ -815,7 +817,8 @@ function newFruitRound() {
       fruitAnswer,
       addStatus,
       `${first} plus ${second} makes ${fruitAnswer}!`,
-      addNext
+      addNext,
+      "add"
     );
   });
 }
@@ -853,6 +856,7 @@ function newNumberHopRound() {
       nextHop += 1;
       if (nextHop > 5) {
         orderStatus.textContent = "Wonderful! You hopped through 1, 2, 3, 4 and 5! ⭐";
+        prepareGameWin("order");
         orderNext.disabled = false;
       } else {
         orderStatus.textContent = `Great hop! Now find ${nextHop}.`;
@@ -909,6 +913,7 @@ function newShapeRound() {
       });
       if (shape.name === safariTarget.name) {
         shapeStatus.textContent = `You found the ${safariTarget.name}! Great spotting! ⭐`;
+        prepareGameWin("shapes");
       } else {
         button.classList.add("preschool-try-again");
         shapeStatus.textContent = `Good try! The ${safariTarget.name} is the ${safariTarget.name === "circle" ? "orange round one" : safariTarget.name === "square" ? "blue one" : safariTarget.name === "triangle" ? "red pointy one" : "sparkly one"}.`;
