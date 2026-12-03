@@ -59,6 +59,62 @@
       <h2>Tic-Tac-Toe</h2>
       <p>Play as X against a medium computer. It sometimes misses the best move, so look for a chance to win!</p>
     </button>
+    <h2 class="game-picker-heading">More classic games</h2>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="nonogram">
+      <span class="game-card-icon" aria-hidden="true">🧩</span>
+      <h2>Nonograms (Picross)</h2>
+      <p>Fill the grid using the row and column clues to uncover a picture.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="minesweeper">
+      <span class="game-card-icon" aria-hidden="true">💣</span>
+      <h2>Minesweeper</h2>
+      <p>Use the number clues to find safe squares and flag the hidden mines.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="2048">
+      <span class="game-card-icon" aria-hidden="true">🔢</span>
+      <h2>2048</h2>
+      <p>Slide and combine matching number tiles to reach 2048.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="wordguess">
+      <span class="game-card-icon" aria-hidden="true">🔤</span>
+      <h2>Word Guess</h2>
+      <p>Find the secret five-letter word in six tries.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="connections">
+      <span class="game-card-icon" aria-hidden="true">🔗</span>
+      <h2>Connections</h2>
+      <p>Find four groups of four words that share a theme.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="crossword">
+      <span class="game-card-icon" aria-hidden="true">✏️</span>
+      <h2>Mini Crossword</h2>
+      <p>Solve a tiny 3 × 3 crossword using the across and down clues.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="wordtiles">
+      <span class="game-card-icon" aria-hidden="true">🔠</span>
+      <h2>Word Tiles</h2>
+      <p>Make words from your letter rack and build your score.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="klondike">
+      <span class="game-card-icon" aria-hidden="true">🃏</span>
+      <h2>Klondike Solitaire</h2>
+      <p>Sort cards into four suit piles, from Ace to King.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="spider">
+      <span class="game-card-icon" aria-hidden="true">🕷️</span>
+      <h2>Spider Solitaire</h2>
+      <p>Build descending card runs and clear the columns.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="mahjong">
+      <span class="game-card-icon" aria-hidden="true">🀄</span>
+      <h2>Mahjong Pairs</h2>
+      <p>Match identical tiles to clear the board.</p>
+    </button>
+    <button class="game-card classic-game-card" type="button" data-open-extra-game="uno">
+      <span class="game-card-icon" aria-hidden="true">🎴</span>
+      <h2>UNO</h2>
+      <p>Play numbered and action cards against the computer.</p>
+    </button>
     <h2 class="game-picker-heading">Little learners · ages 3–5</h2>
     <button class="game-card preschool-card" type="button" data-open-game="count">
       <span class="game-card-icon" aria-hidden="true">🐻</span>
@@ -220,6 +276,14 @@
     <button class="game-action primary-action preschool-next" id="shapeNext" type="button">Next shape</button>
   </section>
 
+  <section class="game-view game-panel extra-games-panel" id="extraGameView" aria-labelledby="extraGameTitle" hidden>
+    <div class="game-toolbar">
+      <h2 id="extraGameTitle">Classic game</h2>
+      <button class="game-back" type="button" id="extraGameBack">← All games</button>
+    </div>
+    <div id="extraGameArea" class="extra-game-area"></div>
+  </section>
+
 </main>
 
 <footer>
@@ -235,5 +299,6 @@
   </div>
 </footer>
 <script src="js/games.js" defer></script>
+<script src="js/extra-games.js" defer></script>
 </body>
 </html>
