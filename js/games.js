@@ -13,6 +13,12 @@ const sudokuStatus = document.getElementById("sudokuStatus");
 const sudokuTime = document.getElementById("sudokuTime");
 const sudokuWinBanner = document.getElementById("sudokuWinBanner");
 const sudokuWinTime = document.getElementById("sudokuWinTime");
+const gamePlayerHost = document.getElementById("gamePlayerHost");
+const gamePlayerPanel = document.getElementById("gamePlayerPanel");
+const gameWinEntry = document.getElementById("gameWinEntry");
+let pendingGameKey = "";
+let gameWinRecorded = false;
+const GAME_LABELS = { sudoku: "Sudoku", tic: "Tic-Tac-Toe", count: "Count the Critters", add: "Fruit Basket Add-Up", order: "Number Hop", shapes: "Shape Safari" };
 const sudokuPlayerInput = document.getElementById("sudokuPlayerName");
 const saveSudokuPlayerButton = document.getElementById("saveSudokuPlayer");
 const savedSudokuPlayers = document.getElementById("sudokuSavedPlayers");
@@ -31,6 +37,9 @@ document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 function showPicker() {
   pauseSudokuTimer();
+  gamePlayerHost.append(gamePlayerPanel);
+  gamePlayerPanel.hidden = true;
+  clearPendingGameWin();
   picker.hidden = false;
   Object.values(gameViews).forEach(view => { view.hidden = true; });
   document.querySelector(".games-heading").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -41,6 +50,9 @@ document.querySelectorAll("[data-open-game]").forEach(button => {
     const game = button.dataset.openGame;
     const view = gameViews[game];
     if (!view) return;
+    clearPendingGameWin();
+    gamePlayerPanel.hidden = false;
+    view.querySelector(".game-toolbar").after(gamePlayerPanel);
     picker.hidden = true;
     Object.entries(gameViews).forEach(([name, gameView]) => {
       gameView.hidden = name !== game;
@@ -191,7 +203,7 @@ function getSavedSudokuNames() {
 function getSudokuWins() {
   const wins = readSudokuStorage(SUDOKU_LEADERBOARD_KEY, []);
   return Array.isArray(wins) ? wins.filter(entry => entry && normalizeSudokuName(entry.name))
-    .map(entry => ({ name: normalizeSudokuName(entry.name), wins: Math.max(0, Number(entry.wins) || 0), bestTimeMs: Math.max(0, Number(entry.bestTimeMs) || 0) })) : [];
+    .map(entry => ({ name: normalizeSudokuName(entry.name), game: GAME_LABELS[entry.game] ? entry.game : "sudoku", wins: Math.max(0, Number(entry.wins) || 0), bestTimeMs: Math.max(0, Number(entry.bestTimeMs) || 0) })) : [];
 }
 function renderSudokuPlayers() {
   const names = getSavedSudokuNames();
@@ -203,11 +215,12 @@ function renderSudokuPlayers() {
   updateSudokuWinButton();
 }
 function renderSudokuLeaderboard() {
-  const wins = getSudokuWins().sort((a, b) => b.wins - a.wins || a.bestTimeMs - b.bestTimeMs || a.name.localeCompare(b.name));
+  const wins = getSudokuWins().sort((a, b) => a.game.localeCompare(b.game) || b.wins - a.wins || a.bestTimeMs - b.bestTimeMs || a.name.localeCompare(b.name));
   sudokuLeaderboard.replaceChildren();
-  wins.slice(0, 10).forEach(entry => {
+  wins.slice(0, 30).forEach(entry => {
     const item = document.createElement("li");
-    item.textContent = `${entry.name} — ${entry.wins} ${entry.wins === 1 ? "win" : "wins"} · best ${formatDuration(entry.bestTimeMs)}`;
+    const best = entry.bestTimeMs ? " · best " + formatDuration(entry.bestTimeMs) : "";
+    item.textContent = entry.name + " — " + (GAME_LABELS[entry.game] || GAME_LABELS.sudoku) + ": " + entry.wins + (entry.wins === 1 ? " win" : " wins") + best;
     sudokuLeaderboard.appendChild(item);
   });
   sudokuLeaderboardEmpty.hidden = wins.length > 0;
@@ -221,7 +234,7 @@ function updateSudokuWinButton() {
   if (!saveSudokuWinButton) return;
   const name = normalizeSudokuName(sudokuPlayerInput.value);
   const isSaved = name && getSavedSudokuNames().includes(name) && name === activeSudokuPlayerName;
-  saveSudokuWinButton.disabled = !sudokuWon || !isSaved || sudokuWinRecorded;
+  saveSudokuWinButton.disabled = !pendingGameKey || !isSaved || gameWinRecorded;
 }
 function saveSudokuPlayerName() {
   const name = normalizeSudokuName(sudokuPlayerInput.value);
@@ -258,24 +271,39 @@ function selectSudokuPlayer() {
   }
   updateSudokuWinButton();
 }
+function clearPendingGameWin() {
+  pendingGameKey = "";
+  gameWinRecorded = false;
+  gameWinEntry.hidden = true;
+  updateSudokuWinButton();
+}
+function prepareGameWin(gameKey) {
+  pendingGameKey = gameKey;
+  gameWinRecorded = false;
+  gameWinEntry.hidden = false;
+  sudokuWinRecordStatus.textContent = activeSudokuPlayerName
+    ? "Add this " + GAME_LABELS[gameKey] + " win to " + activeSudokuPlayerName + "'s saved scores."
+    : "Save or choose a nickname above, then add this win.";
+  updateSudokuWinButton();
+}
 function saveSudokuWin() {
   updateSudokuWinButton();
   if (saveSudokuWinButton.disabled) return;
   const wins = getSudokuWins();
-  const entry = wins.find(item => item.name === activeSudokuPlayerName);
+  const entry = wins.find(item => item.name === activeSudokuPlayerName && item.game === pendingGameKey);
   if (entry) {
     entry.wins += 1;
-    if (!entry.bestTimeMs || sudokuFinalTimeMs < entry.bestTimeMs) entry.bestTimeMs = sudokuFinalTimeMs;
+    if (pendingGameKey === "sudoku" && (!entry.bestTimeMs || sudokuFinalTimeMs < entry.bestTimeMs)) entry.bestTimeMs = sudokuFinalTimeMs;
   } else {
-    wins.push({ name: activeSudokuPlayerName, wins: 1, bestTimeMs: sudokuFinalTimeMs });
+    wins.push({ name: activeSudokuPlayerName, game: pendingGameKey, wins: 1, bestTimeMs: pendingGameKey === "sudoku" ? sudokuFinalTimeMs : 0 });
   }
   localStorage.setItem(SUDOKU_LEADERBOARD_KEY, JSON.stringify(wins));
-  sudokuWinRecorded = true;
+  gameWinRecorded = true;
+  if (pendingGameKey === "sudoku") sudokuWinRecorded = true;
   renderSudokuLeaderboard();
   updateSudokuWinButton();
-  sudokuWinRecordStatus.textContent = `Win saved for ${activeSudokuPlayerName}. Great job!`;
+  sudokuWinRecordStatus.textContent = "Win saved for " + activeSudokuPlayerName + " in " + GAME_LABELS[pendingGameKey] + ". Great job!";
 }
-
 function getSudokuElapsedMs() {
   return sudokuElapsedMs + (sudokuTimerStartedAt === null
     ? 0
