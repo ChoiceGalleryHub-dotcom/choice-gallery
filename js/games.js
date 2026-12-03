@@ -13,6 +13,15 @@ const sudokuStatus = document.getElementById("sudokuStatus");
 const sudokuTime = document.getElementById("sudokuTime");
 const sudokuWinBanner = document.getElementById("sudokuWinBanner");
 const sudokuWinTime = document.getElementById("sudokuWinTime");
+const sudokuPlayerInput = document.getElementById("sudokuPlayerName");
+const saveSudokuPlayerButton = document.getElementById("saveSudokuPlayer");
+const savedSudokuPlayers = document.getElementById("sudokuSavedPlayers");
+const sudokuPlayerStatus = document.getElementById("sudokuPlayerStatus");
+const sudokuLeaderboard = document.getElementById("sudokuLeaderboard");
+const sudokuLeaderboardEmpty = document.getElementById("sudokuLeaderboardEmpty");
+const saveSudokuWinButton = document.getElementById("saveSudokuWin");
+const sudokuWinRecordStatus = document.getElementById("sudokuWinRecordStatus");
+const sudokuWinHeadline = document.getElementById("sudokuWinBanner").querySelector("h3");
 const difficultyButtons = document.querySelectorAll("[data-sudoku-difficulty]");
 const numberPad = document.getElementById("numberPad");
 const numberTracker = document.getElementById("numberTracker");
@@ -157,6 +166,115 @@ let sudokuTimerStartedAt = null;
 let sudokuTimerInterval = null;
 let sudokuWon = false;
 let sudokuWinWavePending = false;
+let sudokuFinalTimeMs = 0;
+let sudokuWinRecorded = false;
+let activeSudokuPlayerName = "";
+const SUDOKU_SAVED_PLAYERS_KEY = "choice-gallery-sudoku-saved-players";
+const SUDOKU_ACTIVE_PLAYER_KEY = "choice-gallery-sudoku-active-player";
+const SUDOKU_LEADERBOARD_KEY = "choice-gallery-sudoku-leaderboard";
+
+function normalizeSudokuName(value) {
+  return String(value || "").replace(/[^a-z]/gi, "").slice(0, 5).toUpperCase();
+}
+function readSudokuStorage(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "null");
+    return value === null ? fallback : value;
+  } catch {
+    return fallback;
+  }
+}
+function getSavedSudokuNames() {
+  const names = readSudokuStorage(SUDOKU_SAVED_PLAYERS_KEY, []);
+  return Array.isArray(names) ? [...new Set(names.map(normalizeSudokuName).filter(Boolean))] : [];
+}
+function getSudokuWins() {
+  const wins = readSudokuStorage(SUDOKU_LEADERBOARD_KEY, []);
+  return Array.isArray(wins) ? wins.filter(entry => entry && normalizeSudokuName(entry.name))
+    .map(entry => ({ name: normalizeSudokuName(entry.name), wins: Math.max(0, Number(entry.wins) || 0), bestTimeMs: Math.max(0, Number(entry.bestTimeMs) || 0) })) : [];
+}
+function renderSudokuPlayers() {
+  const names = getSavedSudokuNames();
+  savedSudokuPlayers.replaceChildren(new Option("Choose a saved name", ""));
+  names.forEach(name => savedSudokuPlayers.add(new Option(name, name)));
+  savedSudokuPlayers.value = names.includes(activeSudokuPlayerName) ? activeSudokuPlayerName : "";
+  sudokuPlayerInput.value = activeSudokuPlayerName;
+  renderSudokuLeaderboard();
+  updateSudokuWinButton();
+}
+function renderSudokuLeaderboard() {
+  const wins = getSudokuWins().sort((a, b) => b.wins - a.wins || a.bestTimeMs - b.bestTimeMs || a.name.localeCompare(b.name));
+  sudokuLeaderboard.replaceChildren();
+  wins.slice(0, 10).forEach(entry => {
+    const item = document.createElement("li");
+    item.textContent = `${entry.name} — ${entry.wins} ${entry.wins === 1 ? "win" : "wins"} · best ${formatDuration(entry.bestTimeMs)}`;
+    sudokuLeaderboard.appendChild(item);
+  });
+  sudokuLeaderboardEmpty.hidden = wins.length > 0;
+}
+function formatDuration(ms) {
+  const seconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(seconds / 60);
+  return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+function updateSudokuWinButton() {
+  if (!saveSudokuWinButton) return;
+  const name = normalizeSudokuName(sudokuPlayerInput.value);
+  const isSaved = name && getSavedSudokuNames().includes(name) && name === activeSudokuPlayerName;
+  saveSudokuWinButton.disabled = !sudokuWon || !isSaved || sudokuWinRecorded;
+}
+function saveSudokuPlayerName() {
+  const name = normalizeSudokuName(sudokuPlayerInput.value);
+  if (!name) {
+    sudokuPlayerStatus.textContent = "Enter 1–5 letters for your nickname.";
+    sudokuPlayerInput.focus();
+    return;
+  }
+  const names = getSavedSudokuNames();
+  if (!names.includes(name)) names.push(name);
+  localStorage.setItem(SUDOKU_SAVED_PLAYERS_KEY, JSON.stringify(names));
+  localStorage.setItem(SUDOKU_ACTIVE_PLAYER_KEY, name);
+  activeSudokuPlayerName = name;
+  renderSudokuPlayers();
+  sudokuPlayerStatus.textContent = `Saved ${name}. Choose it again whenever you play.`;
+  if (sudokuWon) {
+    sudokuWinHeadline.textContent = `You did it, ${name}!`;
+    sudokuWinRecordStatus.textContent = "Add this win to your name when you’re ready.";
+  }
+}
+function selectSudokuPlayer() {
+  activeSudokuPlayerName = savedSudokuPlayers.value;
+  if (activeSudokuPlayerName) {
+    localStorage.setItem(SUDOKU_ACTIVE_PLAYER_KEY, activeSudokuPlayerName);
+    sudokuPlayerInput.value = activeSudokuPlayerName;
+    sudokuPlayerStatus.textContent = `Welcome back, ${activeSudokuPlayerName}!`;
+  } else {
+    localStorage.removeItem(SUDOKU_ACTIVE_PLAYER_KEY);
+    sudokuPlayerInput.value = "";
+  }
+  if (sudokuWon && activeSudokuPlayerName) {
+    sudokuWinHeadline.textContent = `You did it, ${activeSudokuPlayerName}!`;
+    sudokuWinRecordStatus.textContent = "Add this win to your name when you’re ready.";
+  }
+  updateSudokuWinButton();
+}
+function saveSudokuWin() {
+  updateSudokuWinButton();
+  if (saveSudokuWinButton.disabled) return;
+  const wins = getSudokuWins();
+  const entry = wins.find(item => item.name === activeSudokuPlayerName);
+  if (entry) {
+    entry.wins += 1;
+    if (!entry.bestTimeMs || sudokuFinalTimeMs < entry.bestTimeMs) entry.bestTimeMs = sudokuFinalTimeMs;
+  } else {
+    wins.push({ name: activeSudokuPlayerName, wins: 1, bestTimeMs: sudokuFinalTimeMs });
+  }
+  localStorage.setItem(SUDOKU_LEADERBOARD_KEY, JSON.stringify(wins));
+  sudokuWinRecorded = true;
+  renderSudokuLeaderboard();
+  updateSudokuWinButton();
+  sudokuWinRecordStatus.textContent = `Win saved for ${activeSudokuPlayerName}. Great job!`;
+}
 
 function getSudokuElapsedMs() {
   return sudokuElapsedMs + (sudokuTimerStartedAt === null
@@ -204,11 +322,14 @@ function resetSudokuTimer() {
   sudokuTimerInterval = null;
   sudokuWon = false;
   sudokuWinWavePending = false;
+  sudokuFinalTimeMs = 0;
+  sudokuWinRecorded = false;
   sudokuWinBanner.hidden = true;
   sudokuWinTime.textContent = "00:00";
   document.getElementById("eraseNumber").disabled = false;
   document.getElementById("checkSudoku").disabled = false;
   updateSudokuClock();
+  updateSudokuWinButton();
 }
 
 function sudokuIsSolved() {
@@ -222,12 +343,17 @@ function finishSudoku() {
   sudokuWon = true;
   pauseSudokuTimer();
   const finishTime = formatSudokuTime();
+  sudokuFinalTimeMs = sudokuElapsedMs;
+  sudokuWinRecorded = false;
   sudokuWinTime.textContent = finishTime;
+  sudokuWinHeadline.textContent = activeSudokuPlayerName ? `You did it, ${activeSudokuPlayerName}!` : "Sudoku superstar!";
+  sudokuWinRecordStatus.textContent = activeSudokuPlayerName ? "Add this win to your name when you’re ready." : "Save or choose a nickname above to record your win.";
   sudokuWinBanner.hidden = false;
   sudokuStatus.textContent = `Puzzle complete in ${finishTime}. You're a Sudoku superstar!`;
   sudokuWinWavePending = true;
   document.getElementById("eraseNumber").disabled = true;
   document.getElementById("checkSudoku").disabled = true;
+  updateSudokuWinButton();
   drawSudoku();
 }
 
@@ -242,8 +368,22 @@ function updateActiveDigitButtons() {
   });
 }
 
+saveSudokuPlayerButton.addEventListener("click", saveSudokuPlayerName);
+savedSudokuPlayers.addEventListener("change", selectSudokuPlayer);
+sudokuPlayerInput.addEventListener("input", () => {
+  const name = normalizeSudokuName(sudokuPlayerInput.value);
+  if (sudokuPlayerInput.value !== name) sudokuPlayerInput.value = name;
+  updateSudokuWinButton();
+});
+saveSudokuWinButton.addEventListener("click", saveSudokuWin);
+activeSudokuPlayerName = normalizeSudokuName(localStorage.getItem(SUDOKU_ACTIVE_PLAYER_KEY));
+if (!getSavedSudokuNames().includes(activeSudokuPlayerName)) activeSudokuPlayerName = "";
+renderSudokuPlayers();
+
 function resetSudoku() {
   resetSudokuTimer();
+  sudokuWinHeadline.textContent = "Sudoku superstar!";
+  sudokuWinRecordStatus.textContent = "Save or choose a nickname above to record your win.";
   const puzzle = sudokuPuzzles[currentDifficulty];
   sudokuStart = puzzle.puzzle;
   sudokuSolution = puzzle.solution;

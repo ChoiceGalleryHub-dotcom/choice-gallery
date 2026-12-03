@@ -1776,3 +1776,121 @@ body.dark .preschool-card p {
     background: #dcf7c8;
   }
 }
+
+
+/* Saved Sudoku nicknames and browser-local winners */
+.sudoku-player-card,
+.sudoku-leaderboard {
+  width: min(100%, 620px);
+  margin: 14px auto;
+  padding: 17px;
+  border: 2px solid #dce6ff;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #f2f6ff, #fff8e8);
+  color: #172033;
+}
+.sudoku-player-card label {
+  display: block;
+  margin: 7px 0 5px;
+  color: #263550;
+  font-weight: 800;
+}
+.sudoku-player-card label span,
+.sudoku-player-note,
+.sudoku-player-status,
+.sudoku-leaderboard > p,
+.sudoku-win-record-status {
+  color: #58657a;
+  font-size: .9rem;
+}
+.sudoku-player-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 11px;
+}
+.sudoku-player-entry input,
+.sudoku-saved-players {
+  min-height: 46px;
+  border: 2px solid #cbd7ee;
+  border-radius: 14px;
+  background: #fff;
+  color: #172033;
+}
+.sudoku-player-entry input {
+  width: 9rem;
+  padding: 8px 12px;
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.sudoku-saved-players {
+  width: min(100%, 260px);
+  padding: 8px 12px;
+}
+.sudoku-player-note,
+.sudoku-player-status {
+  margin: 8px 0 0;
+}
+.sudoku-player-status:empty {
+  display: none;
+}
+.sudoku-win-record-status {
+  margin: 8px 0 0;
+}
+#saveSudokuWin:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+.sudoku-leaderboard h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 1.15rem;
+}
+.sudoku-leaderboard ol {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+  padding-left: 2rem;
+}
+.sudoku-leaderboard li {
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #fff;
+  color: #263550;
+  font-weight: 800;
+}
+.sudoku-leaderboard #sudokuLeaderboardEmpty {
+  margin-bottom: 0;
+}
+body.dark .sudoku-player-card,
+body.dark .sudoku-leaderboard {
+  border-color: #465476;
+  background: linear-gradient(145deg, #202b43, #342d22);
+  color: #f5f7fb;
+}
+body.dark .sudoku-player-card label,
+body.dark .sudoku-leaderboard h3,
+body.dark .sudoku-leaderboard li {
+  color: #f5f7fb;
+}
+body.dark .sudoku-player-entry input,
+body.dark .sudoku-saved-players,
+body.dark .sudoku-leaderboard li {
+  border-color: #53627f;
+  background: #172033;
+}
+body.dark .sudoku-player-entry input,
+body.dark .sudoku-saved-players,
+body.dark .sudoku-leaderboard li {
+  color: #f5f7fb;
+}
+@media (max-width: 520px) {
+  .sudoku-player-entry input {
+    flex: 1 1 7rem;
+  }
+  .sudoku-player-entry .game-action {
+    flex: 1 1 auto;
+  }
+}
