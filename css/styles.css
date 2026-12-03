@@ -1676,3 +1676,103 @@ body.dark .preschool-card h2,
 body.dark .preschool-card p {
   color: #39435b;
 }
+
+/* Sudoku timer and win celebration */
+.sudoku-clock {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 2px auto 13px;
+  padding: 9px 17px;
+  border: 2px solid #f6bf43;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff7d6, #ffe9f1);
+  color: #172033;
+  box-shadow: 0 4px 0 rgba(23, 32, 51, .1);
+  font-weight: 800;
+}
+
+.sudoku-clock strong {
+  min-width: 3.2em;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.sudoku-win-banner {
+  max-width: 470px;
+  margin: 4px auto 18px;
+  padding: 16px 20px;
+  overflow: hidden;
+  border: 2px solid #f4bd42;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fff2a8, #ffd9ed 52%, #d8f5ff);
+  color: #172033;
+  box-shadow: 0 8px 22px rgba(23, 32, 51, .14);
+  text-align: center;
+  animation: sudoku-banner-pop .45s cubic-bezier(.2, .8, .3, 1.2) both;
+}
+
+.sudoku-win-banner h3 {
+  margin: 3px 0 7px;
+  color: #172033;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+}
+
+.sudoku-win-banner p {
+  margin: 5px 0;
+  color: #39435b;
+  font-weight: 700;
+}
+
+.sudoku-win-banner strong {
+  color: #7c3aed;
+  font-size: 1.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sudoku-win-stars {
+  font-size: 1.65rem;
+  letter-spacing: .14em;
+}
+
+.sudoku-cell.win-wave {
+  animation: sudoku-cell-wave .82s cubic-bezier(.2, .75, .25, 1) both;
+  animation-delay: var(--win-delay, 0ms);
+}
+
+@keyframes sudoku-cell-wave {
+  0% {
+    transform: scale(.88);
+    background: #fff2a8;
+    box-shadow: 0 0 0 0 rgba(255, 177, 0, .55);
+  }
+  45% {
+    transform: scale(1.1) rotate(-2deg);
+    background: #ffcf59;
+    box-shadow: 0 0 0 4px rgba(255, 177, 0, .28);
+  }
+  100% {
+    transform: scale(1);
+    background: #dcf7c8;
+    box-shadow: 0 0 0 0 rgba(255, 177, 0, 0);
+  }
+}
+
+@keyframes sudoku-banner-pop {
+  from { opacity: 0; transform: translateY(10px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sudoku-cell.win-wave,
+  .sudoku-win-banner {
+    animation: none;
+  }
+
+  .sudoku-cell.win-wave {
+    background: #dcf7c8;
+  }
+}
