@@ -39,7 +39,6 @@ function showPicker() {
   pauseSudokuTimer();
   gamePlayerHost.append(gamePlayerPanel);
   gamePlayerPanel.hidden = true;
-  clearPendingGameWin();
   picker.hidden = false;
   Object.values(gameViews).forEach(view => { view.hidden = true; });
   document.querySelector(".games-heading").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -50,7 +49,6 @@ document.querySelectorAll("[data-open-game]").forEach(button => {
     const game = button.dataset.openGame;
     const view = gameViews[game];
     if (!view) return;
-    clearPendingGameWin();
     gamePlayerPanel.hidden = false;
     view.querySelector(".game-toolbar").after(gamePlayerPanel);
     picker.hidden = true;
