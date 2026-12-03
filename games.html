@@ -100,7 +100,18 @@
         <button class="difficulty-pill" type="button" data-sudoku-difficulty="hard" aria-pressed="false"><span aria-hidden="true">🧠</span> Hard</button>
       </div>
     </div>
+    <div class="sudoku-clock" aria-label="Sudoku game time">
+      <span aria-hidden="true">⏱️</span>
+      <span>Time</span>
+      <strong id="sudokuTime" role="timer" aria-live="off">00:00</strong>
+    </div>
     <p class="game-status" id="sudokuStatus" aria-live="polite">Select a square, then choose a number to highlight it.</p>
+    <div class="sudoku-win-banner" id="sudokuWinBanner" role="status" aria-live="polite" hidden>
+      <div class="sudoku-win-stars" aria-hidden="true">🌟 🎉 🌟</div>
+      <h3>Sudoku superstar!</h3>
+      <p>You finished this puzzle in <strong id="sudokuWinTime">00:00</strong>.</p>
+      <p>Brilliant focus. You did it!</p>
+    </div>
     <div class="number-tracker">
       <span>Highlight number</span>
       <div class="number-tracker-buttons" id="numberTracker" role="group" aria-label="Highlight every matching number"></div>
