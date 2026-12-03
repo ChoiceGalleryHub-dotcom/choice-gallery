@@ -250,10 +250,8 @@ function saveSudokuPlayerName() {
   activeSudokuPlayerName = name;
   renderSudokuPlayers();
   sudokuPlayerStatus.textContent = `Saved ${name}. Choose it again whenever you play.`;
-  if (sudokuWon) {
-    sudokuWinHeadline.textContent = `You did it, ${name}!`;
-    sudokuWinRecordStatus.textContent = "Add this win to your name when you’re ready.";
-  }
+  if (sudokuWon) sudokuWinHeadline.textContent = `You did it, ${name}!`;
+  if (pendingGameKey) sudokuWinRecordStatus.textContent = "Add this " + GAME_LABELS[pendingGameKey] + " win to " + name + "'s saved scores.";
 }
 function selectSudokuPlayer() {
   activeSudokuPlayerName = savedSudokuPlayers.value;
@@ -265,10 +263,8 @@ function selectSudokuPlayer() {
     localStorage.removeItem(SUDOKU_ACTIVE_PLAYER_KEY);
     sudokuPlayerInput.value = "";
   }
-  if (sudokuWon && activeSudokuPlayerName) {
-    sudokuWinHeadline.textContent = `You did it, ${activeSudokuPlayerName}!`;
-    sudokuWinRecordStatus.textContent = "Add this win to your name when you’re ready.";
-  }
+  if (sudokuWon && activeSudokuPlayerName) sudokuWinHeadline.textContent = `You did it, ${activeSudokuPlayerName}!`;
+  if (pendingGameKey) sudokuWinRecordStatus.textContent = "Add this " + GAME_LABELS[pendingGameKey] + " win to " + activeSudokuPlayerName + "'s saved scores.";
   updateSudokuWinButton();
 }
 function clearPendingGameWin() {
@@ -411,6 +407,7 @@ if (!getSavedSudokuNames().includes(activeSudokuPlayerName)) activeSudokuPlayerN
 renderSudokuPlayers();
 
 function resetSudoku() {
+  clearPendingGameWin();
   resetSudokuTimer();
   sudokuWinHeadline.textContent = "Sudoku superstar!";
   sudokuWinRecordStatus.textContent = "Save or choose a nickname above to record your win.";
@@ -685,6 +682,7 @@ function playComputer() {
   drawTicBoard();
 }
 function newTicRound() {
+  clearPendingGameWin();
   ticValues = Array(9).fill("");
   ticTurn = "human";
   ticFinished = false;
@@ -742,6 +740,7 @@ const countingAnimals = [
 let countingAnswer = 1;
 
 function newCountingRound() {
+  clearPendingGameWin();
   const animal = countingAnimals[Math.floor(Math.random() * countingAnimals.length)];
   countingAnswer = Math.floor(Math.random() * 5) + 1;
   document.getElementById("countPrompt").textContent = `How many ${animal.name} can you see?`;
@@ -795,6 +794,7 @@ function fruitGroup(amount, fruit) {
 }
 
 function newFruitRound() {
+  clearPendingGameWin();
   const fruit = fruits[Math.floor(Math.random() * fruits.length)];
   const first = Math.floor(Math.random() * 4) + 1;
   const second = Math.floor(Math.random() * (5 - first)) + 1;
@@ -831,6 +831,7 @@ let numberHop = [];
 let nextHop = 1;
 
 function newNumberHopRound() {
+  clearPendingGameWin();
   numberHop = [1, 2, 3, 4, 5];
   for (let index = numberHop.length - 1; index > 0; index -= 1) {
     const swapIndex = Math.floor(Math.random() * (index + 1));
@@ -881,6 +882,7 @@ const safariShapes = [
 let safariTarget;
 
 function newShapeRound() {
+  clearPendingGameWin();
   safariTarget = safariShapes[Math.floor(Math.random() * safariShapes.length)];
   shapePrompt.textContent = `Can you find the ${safariTarget.name}?`;
   shapeTarget.textContent = safariTarget.emoji;
