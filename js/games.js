@@ -10,6 +10,9 @@ const shapesView = document.getElementById("shapesView");
 const gameViews = { sudoku: sudokuView, tic: ticView, count: countView, add: addView, order: orderView, shapes: shapesView };
 const sudokuBoard = document.getElementById("sudokuBoard");
 const sudokuStatus = document.getElementById("sudokuStatus");
+const sudokuTime = document.getElementById("sudokuTime");
+const sudokuWinBanner = document.getElementById("sudokuWinBanner");
+const sudokuWinTime = document.getElementById("sudokuWinTime");
 const difficultyButtons = document.querySelectorAll("[data-sudoku-difficulty]");
 const numberPad = document.getElementById("numberPad");
 const numberTracker = document.getElementById("numberTracker");
@@ -18,6 +21,7 @@ const ticStatus = document.getElementById("ticStatus");
 document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 function showPicker() {
+  pauseSudokuTimer();
   picker.hidden = false;
   Object.values(gameViews).forEach(view => { view.hidden = true; });
   document.querySelector(".games-heading").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -32,8 +36,15 @@ document.querySelectorAll("[data-open-game]").forEach(button => {
     Object.entries(gameViews).forEach(([name, gameView]) => {
       gameView.hidden = name !== game;
     });
-    if (game === "sudoku") drawSudoku();
-    else if (game === "tic") drawTicBoard();
+    if (game === "sudoku") {
+      drawSudoku();
+      resumeSudokuTimer();
+    } else if (game === "tic") {
+      pauseSudokuTimer();
+      drawTicBoard();
+    } else {
+      pauseSudokuTimer();
+    }
     else if (game === "count") newCountingRound();
     else if (game === "add") newFruitRound();
     else if (game === "order") newNumberHopRound();
@@ -143,6 +154,85 @@ let sudokuValues = [];
 let selectedCell = -1;
 let activeDigit = 0;
 let currentDifficulty = "easy";
+let sudokuElapsedMs = 0;
+let sudokuTimerStartedAt = null;
+let sudokuTimerInterval = null;
+let sudokuWon = false;
+let sudokuWinWavePending = false;
+
+function getSudokuElapsedMs() {
+  return sudokuElapsedMs + (sudokuTimerStartedAt === null
+    ? 0
+    : performance.now() - sudokuTimerStartedAt);
+}
+
+function formatSudokuTime() {
+  const totalSeconds = Math.floor(getSudokuElapsedMs() / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return hours > 0
+    ? [hours, minutes, seconds].map(part => String(part).padStart(2, "0")).join(":")
+    : [minutes, seconds].map(part => String(part).padStart(2, "0")).join(":");
+}
+
+function updateSudokuClock() {
+  sudokuTime.textContent = formatSudokuTime();
+}
+
+function pauseSudokuTimer() {
+  if (sudokuTimerStartedAt !== null) {
+    sudokuElapsedMs += performance.now() - sudokuTimerStartedAt;
+    sudokuTimerStartedAt = null;
+  }
+  if (sudokuTimerInterval !== null) {
+    window.clearInterval(sudokuTimerInterval);
+    sudokuTimerInterval = null;
+  }
+  updateSudokuClock();
+}
+
+function resumeSudokuTimer() {
+  if (sudokuView.hidden || sudokuWon || sudokuTimerStartedAt !== null) return;
+  sudokuTimerStartedAt = performance.now();
+  updateSudokuClock();
+  sudokuTimerInterval = window.setInterval(updateSudokuClock, 1000);
+}
+
+function resetSudokuTimer() {
+  if (sudokuTimerInterval !== null) window.clearInterval(sudokuTimerInterval);
+  sudokuElapsedMs = 0;
+  sudokuTimerStartedAt = null;
+  sudokuTimerInterval = null;
+  sudokuWon = false;
+  sudokuWinWavePending = false;
+  sudokuWinBanner.hidden = true;
+  sudokuWinTime.textContent = "00:00";
+  updateSudokuClock();
+}
+
+function sudokuIsSolved() {
+  return sudokuValues.length === 81 && sudokuValues.every((value, index) =>
+    value === Number(sudokuSolution[Math.floor(index / 9)][index % 9])
+  );
+}
+
+function finishSudoku() {
+  if (sudokuWon) return;
+  sudokuWon = true;
+  pauseSudokuTimer();
+  const finishTime = formatSudokuTime();
+  sudokuWinTime.textContent = finishTime;
+  sudokuWinBanner.hidden = false;
+  sudokuStatus.textContent = `Puzzle complete in ${finishTime}. You're a Sudoku superstar!`;
+  sudokuWinWavePending = true;
+  drawSudoku();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseSudokuTimer();
+  else if (!sudokuView.hidden) resumeSudokuTimer();
+});
 
 function updateActiveDigitButtons() {
   numberTracker.querySelectorAll("button").forEach(button => {
@@ -151,6 +241,7 @@ function updateActiveDigitButtons() {
 }
 
 function resetSudoku() {
+  resetSudokuTimer();
   const puzzle = sudokuPuzzles[currentDifficulty];
   sudokuStart = puzzle.puzzle;
   sudokuSolution = puzzle.solution;
@@ -160,9 +251,11 @@ function resetSudoku() {
   updateActiveDigitButtons();
   sudokuStatus.textContent = `New ${currentDifficulty} puzzle. Select a square or tap a number to highlight its track.`;
   drawSudoku();
+  if (!sudokuView.hidden) resumeSudokuTimer();
 }
 function drawSudoku() {
   const startingDigits = sudokuStart.join("");
+  const playWinWave = sudokuWinWavePending;
   sudokuBoard.replaceChildren();
   sudokuValues.forEach((value, index) => {
     const cell = document.createElement("button");
@@ -170,6 +263,12 @@ function drawSudoku() {
     const column = index % 9;
     cell.type = "button";
     cell.className = "sudoku-cell";
+    cell.disabled = sudokuWon;
+    if (playWinWave) {
+      const diagonal = Math.floor(index / 9) + (index % 9);
+      cell.classList.add("win-wave");
+      cell.style.setProperty("--win-delay", `${diagonal * 45}ms`);
+    }
     cell.textContent = value || "";
     cell.setAttribute("aria-label", `Row ${row + 1}, column ${column + 1}, ${value ? (startingDigits[index] !== "0" ? "given " : "entered ") + value : "empty"}`);
     if (startingDigits[index] !== "0") {
@@ -187,7 +286,7 @@ function drawSudoku() {
       if (value && value === sudokuValues[selectedCell]) cell.classList.add("same-number");
     }
     if (activeDigit && value === activeDigit) cell.classList.add("digit-match");
-    cell.addEventListener("click", () => {
+    if (!sudokuWon) cell.addEventListener("click", () => {
       selectedCell = index;
       if (value) {
         activeDigit = value;
@@ -198,6 +297,7 @@ function drawSudoku() {
     });
     sudokuBoard.appendChild(cell);
   });
+  if (playWinWave) sudokuWinWavePending = false;
   numberPad.querySelectorAll("button").forEach(button => {
     const digit = Number(button.textContent);
     const complete = sudokuValues.filter(value => value === digit).length === 9;
@@ -226,6 +326,7 @@ function findDigitConflict(index, value) {
   return "";
 }
 function enterSudokuNumber(value) {
+  if (sudokuWon) return;
   const startingDigits = sudokuStart.join("");
   activeDigit = value;
   updateActiveDigitButtons();
@@ -248,6 +349,7 @@ function enterSudokuNumber(value) {
   sudokuStatus.textContent = `Entered ${value}. Matching ${value}s are highlighted across the puzzle.`;
   drawSudoku();
   updateActiveDigitButtons();
+  if (sudokuIsSolved()) finishSudoku();
 }
 for (let value = 1; value <= 9; value += 1) {
   const trackerButton = document.createElement("button");
@@ -282,7 +384,7 @@ difficultyButtons.forEach(button => {
   });
 });
 document.getElementById("eraseNumber").addEventListener("click", () => {
-  if (selectedCell >= 0 && sudokuStart.join("")[selectedCell] === "0") {
+  if (!sudokuWon && selectedCell >= 0 && sudokuStart.join("")[selectedCell] === "0") {
     sudokuValues[selectedCell] = 0;
     drawSudoku();
     sudokuStatus.textContent = "Square cleared.";
@@ -290,13 +392,16 @@ document.getElementById("eraseNumber").addEventListener("click", () => {
 });
 document.getElementById("restartSudoku").addEventListener("click", resetSudoku);
 document.getElementById("checkSudoku").addEventListener("click", () => {
+  if (sudokuWon) return;
+  if (sudokuIsSolved()) {
+    finishSudoku();
+    return;
+  }
   const mistakes = sudokuValues.some((value, index) =>
     value !== 0 && value !== Number(sudokuSolution[Math.floor(index / 9)][index % 9])
   );
   if (mistakes) {
     sudokuStatus.textContent = "Some numbers need another look. Try again.";
-  } else if (sudokuValues.every(Boolean)) {
-    sudokuStatus.textContent = "Puzzle complete. Nicely done!";
   } else {
     sudokuStatus.textContent = "So far, so good. There are still empty squares.";
   }
