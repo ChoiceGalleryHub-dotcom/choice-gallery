@@ -22,12 +22,12 @@
 
   function picross(){
     clearPendingGameWin();
-    const sol=["10101","11111","01110","11111","10101"],cells=Array(25).fill(0);
+    const sol=["10101","11111","01110","11111","10101"],cells=Array(25).fill(0);let solved=false;
     const runs=x=>x.split("0").map(s=>s.length).filter(Boolean).join(" ")||"0";
     function render(msg){const cols=Array.from({length:5},(_,c)=>runs(sol.map(r=>r[c]).join("")));
       draw('<p>Fill the squares using the clues to reveal the picture.</p><div class="picross-head">'+cols.map(c=>'<span>'+c.replace(/ /g,"<br>")+'</span>').join("")+'</div><div class="picross-body"><div class="picross-rows">'+sol.map(r=>'<span>'+runs(r)+'</span>').join("")+'</div><div class="picross-grid">'+cells.map((v,i)=>'<button data-i="'+i+'" class="'+(v?"marked":"")+'">'+(v?"●":"")+'</button>').join("")+'</div></div><p class="extra-status">'+(msg||"Tap squares, then check your picture.")+'</p><button class="game-action primary-action" id="pcCheck">Check picture</button><button class="game-action" id="pcNew">Reset</button>');
       root.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{let i=+b.dataset.i;cells[i]^=1;render(msg);});
-      root.querySelector("#pcCheck").onclick=()=>{let ok=cells.every((v,i)=>v===+(sol[i/5|0][i%5]));if(ok)prepareGameWin("nonogram");render(ok?"Picture complete! Great logic!":"A few squares need checking.");};
+      root.querySelector("#pcCheck").onclick=()=>{if(solved)return;let ok=cells.every((v,i)=>v===+(sol[i/5|0][i%5]));if(ok){solved=true;prepareGameWin("nonogram");}render(ok?"Picture complete! Great logic!":"A few squares need checking.");};
       root.querySelector("#pcNew").onclick=()=>{cells.fill(0);clearPendingGameWin();render();};
     } render();
   }
@@ -97,7 +97,7 @@
 
   function cross(){
     clearPendingGameWin();
-    const ans="CATARETEN";
+    const ans="CATARETEN";let solved=false;
     draw('<p>Fill the word square. The rows and columns spell the same three words.</p><div class="crossword-layout"><div><b>Across</b><ol><li>A pet that says meow</li><li>Be verb for you/we/they</li><li>Number after nine</li></ol></div><div><b>Down</b><ol><li>A pet that says meow</li><li>Be verb for you/we/they</li><li>Number after nine</li></ol></div></div><div class="crossword-grid">'+Array.from({length:9},(_,i)=>'<input maxlength="1" data-c="'+i+'">').join("")+'</div><p class="extra-status">Enter one letter per square.</p><button id="crossCheck" class="game-action primary-action">Check</button><button id="crossClear" class="game-action">Clear</button>');
     root.querySelectorAll("[data-c]").forEach(x=>x.oninput=()=>x.value=x.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,1));
     root.querySelector("#crossCheck").onclick=()=>{let v=[...root.querySelectorAll("[data-c]")].map(x=>x.value).join("");if(v===ans){prepareGameWin("crossword");status("Solved! ACE, COT and END read across and down.");}else status("Check the clues and crossing letters.");};
