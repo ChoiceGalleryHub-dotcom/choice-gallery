@@ -83,8 +83,8 @@
   }
 
   function cross(){
-    const ans="ACECOTEND";
-    draw('<p>Fill the word square. The rows and columns spell the same three words.</p><div class="crossword-layout"><div><b>Across</b><ol><li>Top playing card</li><li>A baby bed</li><li>To finish</li></ol></div><div><b>Down</b><ol><li>Top playing card</li><li>A baby bed</li><li>To finish</li></ol></div></div><div class="crossword-grid">'+Array.from({length:9},(_,i)=>'<input maxlength="1" data-c="'+i+'">').join("")+'</div><p class="extra-status">Enter one letter per square.</p><button id="crossCheck" class="game-action primary-action">Check</button><button id="crossClear" class="game-action">Clear</button>');
+    const ans="CATARETEN";
+    draw('<p>Fill the word square. The rows and columns spell the same three words.</p><div class="crossword-layout"><div><b>Across</b><ol><li>A pet that says meow</li><li>Be verb for you/we/they</li><li>Number after nine</li></ol></div><div><b>Down</b><ol><li>A pet that says meow</li><li>Be verb for you/we/they</li><li>Number after nine</li></ol></div></div><div class="crossword-grid">'+Array.from({length:9},(_,i)=>'<input maxlength="1" data-c="'+i+'">').join("")+'</div><p class="extra-status">Enter one letter per square.</p><button id="crossCheck" class="game-action primary-action">Check</button><button id="crossClear" class="game-action">Clear</button>');
     root.querySelectorAll("[data-c]").forEach(x=>x.oninput=()=>x.value=x.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,1));
     root.querySelector("#crossCheck").onclick=()=>{let v=[...root.querySelectorAll("[data-c]")].map(x=>x.value).join("");if(v===ans){prepareGameWin("crossword");status("Solved! ACE, COT and END read across and down.");}else status("Check the clues and crossing letters.");};
     root.querySelector("#crossClear").onclick=cross;
@@ -137,18 +137,18 @@
 
   function uno(){
     const colors=["Red","Green","Blue","Yellow"];let deck=shuffle(colors.flatMap(c=>Array.from({length:10},(_,i)=>[{c,v:String(i)},{c,v:String(i)}]).flat()).concat(Array.from({length:4},()=>({c:"Wild",v:"Wild"}))));
-    let hand=deck.splice(0,7),cpu=deck.splice(0,7),discard=[deck.pop()],color=discard[0].c==="Wild"?pick(colors):discard[0].c,turn="you",done=false;
+    let hand=deck.splice(0,7),computerHand=deck.splice(0,7),discard=[deck.pop()],color=discard[0].c==="Wild"?pick(colors):discard[0].c,turn="you",done=false;
     function can(x){return x.c==="Wild"||x.c===color||x.v===discard.at(-1).v;}
     function refill(h){if(!deck.length){let top=discard.pop();deck=shuffle(discard);discard=[top];}if(deck.length)h.push(deck.pop());}
     function render(msg){draw('<p>Match the colour or number. Wild changes colour. Empty your hand before the computer.</p><p class="uno-pile">Top: <b>'+discard.at(-1).c+' '+discard.at(-1).v+'</b> · Colour: <b>'+color+'</b> · Computer cards: '+cpu.length+'</p><p class="extra-status">'+(msg||"Your turn. Play or draw.")+'</p><div class="uno-hand">'+hand.map((x,i)=>'<button class="uno-card uno-'+x.c.toLowerCase()+'" data-u="'+i+'" '+(turn!=="you"||done||!can(x)?"disabled":"")+'>'+x.c+' '+x.v+'</button>').join("")+'</div><button id="unoDraw" class="game-action" '+(turn!=="you"||done?"disabled":"")+'>Draw</button> <button id="unoNew" class="game-action">New match</button><div id="unoColors" class="uno-colors" hidden>'+colors.map(c=>'<button data-uc="'+c+'" class="uno-color uno-'+c.toLowerCase()+'">'+c+'</button>').join("")+'</div>');
       root.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>play(+b.dataset.u));
       root.querySelector("#unoDraw").onclick=()=>{if(turn!=="you"||done)return;refill(hand);render("You drew a card.");};
       root.querySelector("#unoNew").onclick=uno;
-      root.querySelectorAll("[data-uc]").forEach(b=>b.onclick=()=>{color=b.dataset.uc;turn="cpu";render("Colour changed. Computer's turn.");setTimeout(cpu,500);});
+      root.querySelectorAll("[data-uc]").forEach(b=>b.onclick=()=>{color=b.dataset.uc;turn="cpu";render("Colour changed. Computer's turn.");setTimeout(cpuTurn,500);});
     }
-    function finish(){if(!hand.length){done=true;prepareGameWin("uno");render("You win UNO! 🎉");return true;}if(!cpu.length){done=true;render("The computer won this round. Try again!");return true;}return false;}
+    function finish(){if(!hand.length){done=true;prepareGameWin("uno");render("You win UNO! 🎉");return true;}if(!computerHand.length){done=true;render("The computer won this round. Try again!");return true;}return false;}
     function play(i){if(turn!=="you"||!can(hand[i]))return;let x=hand.splice(i,1)[0];discard.push(x);if(finish())return;if(x.c==="Wild"){turn="colour";render("Choose a colour.");root.querySelector("#unoColors").hidden=false;return;}color=x.c;turn="cpu";render("Card played. Computer's turn.");setTimeout(cpu,500);}
-    function cpu(){if(done||turn!=="cpu")return;let i=cpu.findIndex(can);if(i<0){refill(cpu);i=cpu.findIndex(can);}if(i<0){turn="you";render("Computer draws. Your turn.");return;}let x=cpu.splice(i,1)[0];discard.push(x);if(finish())return;color=x.c==="Wild"?pick(colors):x.c;turn="you";render("Computer played a card. Your turn.");}
+    function cpuTurn(){if(done||turn!=="cpu")return;let i=computerHand.findIndex(can);if(i<0){refill(computerHand);i=computerHand.findIndex(can);}if(i<0){turn="you";render("Computer draws. Your turn.");return;}let x=computerHand.splice(i,1)[0];discard.push(x);if(finish())return;color=x.c==="Wild"?pick(colors):x.c;turn="you";render("Computer played a card. Your turn.");}
     render();
   }
 })();
