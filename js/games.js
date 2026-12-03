@@ -13,6 +13,12 @@ const sudokuStatus = document.getElementById("sudokuStatus");
 const sudokuTime = document.getElementById("sudokuTime");
 const sudokuWinBanner = document.getElementById("sudokuWinBanner");
 const sudokuWinTime = document.getElementById("sudokuWinTime");
+const gamePlayerHost = document.getElementById("gamePlayerHost");
+const gamePlayerPanel = document.getElementById("gamePlayerPanel");
+const gameWinEntry = document.getElementById("gameWinEntry");
+let pendingGameKey = "";
+let gameWinRecorded = false;
+const GAME_LABELS = { sudoku: "Sudoku", tic: "Tic-Tac-Toe", count: "Count the Critters", add: "Fruit Basket Add-Up", order: "Number Hop", shapes: "Shape Safari" };
 const sudokuPlayerInput = document.getElementById("sudokuPlayerName");
 const saveSudokuPlayerButton = document.getElementById("saveSudokuPlayer");
 const savedSudokuPlayers = document.getElementById("sudokuSavedPlayers");
@@ -31,6 +37,8 @@ document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 function showPicker() {
   pauseSudokuTimer();
+  gamePlayerHost.append(gamePlayerPanel);
+  gamePlayerPanel.hidden = true;
   picker.hidden = false;
   Object.values(gameViews).forEach(view => { view.hidden = true; });
   document.querySelector(".games-heading").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -41,6 +49,8 @@ document.querySelectorAll("[data-open-game]").forEach(button => {
     const game = button.dataset.openGame;
     const view = gameViews[game];
     if (!view) return;
+    gamePlayerPanel.hidden = false;
+    view.querySelector(".game-toolbar").after(gamePlayerPanel);
     picker.hidden = true;
     Object.entries(gameViews).forEach(([name, gameView]) => {
       gameView.hidden = name !== game;
@@ -191,7 +201,7 @@ function getSavedSudokuNames() {
 function getSudokuWins() {
   const wins = readSudokuStorage(SUDOKU_LEADERBOARD_KEY, []);
   return Array.isArray(wins) ? wins.filter(entry => entry && normalizeSudokuName(entry.name))
-    .map(entry => ({ name: normalizeSudokuName(entry.name), wins: Math.max(0, Number(entry.wins) || 0), bestTimeMs: Math.max(0, Number(entry.bestTimeMs) || 0) })) : [];
+    .map(entry => ({ name: normalizeSudokuName(entry.name), game: GAME_LABELS[entry.game] ? entry.game : "sudoku", wins: Math.max(0, Number(entry.wins) || 0), bestTimeMs: Math.max(0, Number(entry.bestTimeMs) || 0) })) : [];
 }
 function renderSudokuPlayers() {
   const names = getSavedSudokuNames();
@@ -203,11 +213,12 @@ function renderSudokuPlayers() {
   updateSudokuWinButton();
 }
 function renderSudokuLeaderboard() {
-  const wins = getSudokuWins().sort((a, b) => b.wins - a.wins || a.bestTimeMs - b.bestTimeMs || a.name.localeCompare(b.name));
+  const wins = getSudokuWins().sort((a, b) => a.game.localeCompare(b.game) || b.wins - a.wins || a.bestTimeMs - b.bestTimeMs || a.name.localeCompare(b.name));
   sudokuLeaderboard.replaceChildren();
-  wins.slice(0, 10).forEach(entry => {
+  wins.slice(0, 30).forEach(entry => {
     const item = document.createElement("li");
-    item.textContent = `${entry.name} — ${entry.wins} ${entry.wins === 1 ? "win" : "wins"} · best ${formatDuration(entry.bestTimeMs)}`;
+    const best = entry.bestTimeMs ? " · best " + formatDuration(entry.bestTimeMs) : "";
+    item.textContent = entry.name + " — " + (GAME_LABELS[entry.game] || GAME_LABELS.sudoku) + ": " + entry.wins + (entry.wins === 1 ? " win" : " wins") + best;
     sudokuLeaderboard.appendChild(item);
   });
   sudokuLeaderboardEmpty.hidden = wins.length > 0;
@@ -221,7 +232,7 @@ function updateSudokuWinButton() {
   if (!saveSudokuWinButton) return;
   const name = normalizeSudokuName(sudokuPlayerInput.value);
   const isSaved = name && getSavedSudokuNames().includes(name) && name === activeSudokuPlayerName;
-  saveSudokuWinButton.disabled = !sudokuWon || !isSaved || sudokuWinRecorded;
+  saveSudokuWinButton.disabled = !pendingGameKey || !isSaved || gameWinRecorded;
 }
 function saveSudokuPlayerName() {
   const name = normalizeSudokuName(sudokuPlayerInput.value);
@@ -237,10 +248,8 @@ function saveSudokuPlayerName() {
   activeSudokuPlayerName = name;
   renderSudokuPlayers();
   sudokuPlayerStatus.textContent = `Saved ${name}. Choose it again whenever you play.`;
-  if (sudokuWon) {
-    sudokuWinHeadline.textContent = `You did it, ${name}!`;
-    sudokuWinRecordStatus.textContent = "Add this win to your name when you’re ready.";
-  }
+  if (sudokuWon) sudokuWinHeadline.textContent = `You did it, ${name}!`;
+  if (pendingGameKey) sudokuWinRecordStatus.textContent = "Add this " + GAME_LABELS[pendingGameKey] + " win to " + name + "'s saved scores.";
 }
 function selectSudokuPlayer() {
   activeSudokuPlayerName = savedSudokuPlayers.value;
@@ -252,30 +261,43 @@ function selectSudokuPlayer() {
     localStorage.removeItem(SUDOKU_ACTIVE_PLAYER_KEY);
     sudokuPlayerInput.value = "";
   }
-  if (sudokuWon && activeSudokuPlayerName) {
-    sudokuWinHeadline.textContent = `You did it, ${activeSudokuPlayerName}!`;
-    sudokuWinRecordStatus.textContent = "Add this win to your name when you’re ready.";
-  }
+  if (sudokuWon && activeSudokuPlayerName) sudokuWinHeadline.textContent = `You did it, ${activeSudokuPlayerName}!`;
+  if (pendingGameKey) sudokuWinRecordStatus.textContent = "Add this " + GAME_LABELS[pendingGameKey] + " win to " + activeSudokuPlayerName + "'s saved scores.";
+  updateSudokuWinButton();
+}
+function clearPendingGameWin() {
+  pendingGameKey = "";
+  gameWinRecorded = false;
+  gameWinEntry.hidden = true;
+  updateSudokuWinButton();
+}
+function prepareGameWin(gameKey) {
+  pendingGameKey = gameKey;
+  gameWinRecorded = false;
+  gameWinEntry.hidden = false;
+  sudokuWinRecordStatus.textContent = activeSudokuPlayerName
+    ? "Add this " + GAME_LABELS[gameKey] + " win to " + activeSudokuPlayerName + "'s saved scores."
+    : "Save or choose a nickname above, then add this win.";
   updateSudokuWinButton();
 }
 function saveSudokuWin() {
   updateSudokuWinButton();
   if (saveSudokuWinButton.disabled) return;
   const wins = getSudokuWins();
-  const entry = wins.find(item => item.name === activeSudokuPlayerName);
+  const entry = wins.find(item => item.name === activeSudokuPlayerName && item.game === pendingGameKey);
   if (entry) {
     entry.wins += 1;
-    if (!entry.bestTimeMs || sudokuFinalTimeMs < entry.bestTimeMs) entry.bestTimeMs = sudokuFinalTimeMs;
+    if (pendingGameKey === "sudoku" && (!entry.bestTimeMs || sudokuFinalTimeMs < entry.bestTimeMs)) entry.bestTimeMs = sudokuFinalTimeMs;
   } else {
-    wins.push({ name: activeSudokuPlayerName, wins: 1, bestTimeMs: sudokuFinalTimeMs });
+    wins.push({ name: activeSudokuPlayerName, game: pendingGameKey, wins: 1, bestTimeMs: pendingGameKey === "sudoku" ? sudokuFinalTimeMs : 0 });
   }
   localStorage.setItem(SUDOKU_LEADERBOARD_KEY, JSON.stringify(wins));
-  sudokuWinRecorded = true;
+  gameWinRecorded = true;
+  if (pendingGameKey === "sudoku") sudokuWinRecorded = true;
   renderSudokuLeaderboard();
   updateSudokuWinButton();
-  sudokuWinRecordStatus.textContent = `Win saved for ${activeSudokuPlayerName}. Great job!`;
+  sudokuWinRecordStatus.textContent = "Win saved for " + activeSudokuPlayerName + " in " + GAME_LABELS[pendingGameKey] + ". Great job!";
 }
-
 function getSudokuElapsedMs() {
   return sudokuElapsedMs + (sudokuTimerStartedAt === null
     ? 0
@@ -340,6 +362,7 @@ function sudokuIsSolved() {
 
 function finishSudoku() {
   if (sudokuWon) return;
+  clearPendingGameWin();
   sudokuWon = true;
   pauseSudokuTimer();
   const finishTime = formatSudokuTime();
@@ -349,6 +372,7 @@ function finishSudoku() {
   sudokuWinHeadline.textContent = activeSudokuPlayerName ? `You did it, ${activeSudokuPlayerName}!` : "Sudoku superstar!";
   sudokuWinRecordStatus.textContent = activeSudokuPlayerName ? "Add this win to your name when you’re ready." : "Save or choose a nickname above to record your win.";
   sudokuWinBanner.hidden = false;
+  prepareGameWin("sudoku");
   sudokuStatus.textContent = `Puzzle complete in ${finishTime}. You're a Sudoku superstar!`;
   sudokuWinWavePending = true;
   document.getElementById("eraseNumber").disabled = true;
@@ -381,6 +405,7 @@ if (!getSavedSudokuNames().includes(activeSudokuPlayerName)) activeSudokuPlayerN
 renderSudokuPlayers();
 
 function resetSudoku() {
+  clearPendingGameWin();
   resetSudokuTimer();
   sudokuWinHeadline.textContent = "Sudoku superstar!";
   sudokuWinRecordStatus.textContent = "Save or choose a nickname above to record your win.";
@@ -598,6 +623,7 @@ function finishTicRound(mark) {
   if (mark === "X") {
     ticScores.human += 1;
     ticStatus.textContent = "You win this round!";
+    prepareGameWin("tic");
   } else if (mark === "O") {
     ticScores.computer += 1;
     ticStatus.textContent = "The computer wins this round.";
@@ -634,20 +660,17 @@ function minimax(board, isComputer, depth = 0) {
 }
 function playComputer() {
   if (ticFinished) return;
-  let bestScore = -Infinity;
-  let choices = [];
-  for (let index = 0; index < ticValues.length; index += 1) {
-    if (ticValues[index]) continue;
+  const available = ticValues.map((mark, index) => mark ? -1 : index).filter(index => index >= 0);
+  const scored = available.map(index => {
     ticValues[index] = "O";
     const score = minimax(ticValues, false, 1);
     ticValues[index] = "";
-    if (score > bestScore) {
-      bestScore = score;
-      choices = [index];
-    } else if (score === bestScore) {
-      choices.push(index);
-    }
-  }
+    return { index, score };
+  });
+  const bestScore = Math.max(...scored.map(move => move.score));
+  const strongest = scored.filter(move => move.score === bestScore).map(move => move.index);
+  // Medium play: often chooses a strong move, but sometimes makes a mistake a player can use.
+  const choices = Math.random() < 0.6 ? strongest : available;
   if (choices.length) ticValues[choices[Math.floor(Math.random() * choices.length)]] = "O";
   const result = winner(ticValues);
   if (result) return finishTicRound(result);
@@ -657,6 +680,7 @@ function playComputer() {
   drawTicBoard();
 }
 function newTicRound() {
+  clearPendingGameWin();
   ticValues = Array(9).fill("");
   ticTurn = "human";
   ticFinished = false;
@@ -686,7 +710,7 @@ function addNumberChoices(container, onChoose) {
   }
 }
 
-function showNumberAnswer(container, selectedNumber, selectedButton, answer, status, message, nextButton) {
+function showNumberAnswer(container, selectedNumber, selectedButton, answer, status, message, nextButton, gameKey) {
   container.querySelectorAll("button").forEach(button => {
     const number = Number(button.textContent);
     button.disabled = true;
@@ -696,6 +720,7 @@ function showNumberAnswer(container, selectedNumber, selectedButton, answer, sta
   status.textContent = selectedNumber === answer
     ? `That's right! ${message} ⭐`
     : `Good try! ${message} ⭐`;
+  if (selectedNumber === answer && gameKey) prepareGameWin(gameKey);
   nextButton.disabled = false;
 }
 
@@ -713,6 +738,7 @@ const countingAnimals = [
 let countingAnswer = 1;
 
 function newCountingRound() {
+  clearPendingGameWin();
   const animal = countingAnimals[Math.floor(Math.random() * countingAnimals.length)];
   countingAnswer = Math.floor(Math.random() * 5) + 1;
   document.getElementById("countPrompt").textContent = `How many ${animal.name} can you see?`;
@@ -734,7 +760,8 @@ function newCountingRound() {
       countingAnswer,
       countStatus,
       `There are ${countingAnswer} ${animal.name}!`,
-      countNext
+      countNext,
+      "count"
     );
   });
 }
@@ -765,6 +792,7 @@ function fruitGroup(amount, fruit) {
 }
 
 function newFruitRound() {
+  clearPendingGameWin();
   const fruit = fruits[Math.floor(Math.random() * fruits.length)];
   const first = Math.floor(Math.random() * 4) + 1;
   const second = Math.floor(Math.random() * (5 - first)) + 1;
@@ -787,7 +815,8 @@ function newFruitRound() {
       fruitAnswer,
       addStatus,
       `${first} plus ${second} makes ${fruitAnswer}!`,
-      addNext
+      addNext,
+      "add"
     );
   });
 }
@@ -800,6 +829,7 @@ let numberHop = [];
 let nextHop = 1;
 
 function newNumberHopRound() {
+  clearPendingGameWin();
   numberHop = [1, 2, 3, 4, 5];
   for (let index = numberHop.length - 1; index > 0; index -= 1) {
     const swapIndex = Math.floor(Math.random() * (index + 1));
@@ -825,6 +855,7 @@ function newNumberHopRound() {
       nextHop += 1;
       if (nextHop > 5) {
         orderStatus.textContent = "Wonderful! You hopped through 1, 2, 3, 4 and 5! ⭐";
+        prepareGameWin("order");
         orderNext.disabled = false;
       } else {
         orderStatus.textContent = `Great hop! Now find ${nextHop}.`;
@@ -849,6 +880,7 @@ const safariShapes = [
 let safariTarget;
 
 function newShapeRound() {
+  clearPendingGameWin();
   safariTarget = safariShapes[Math.floor(Math.random() * safariShapes.length)];
   shapePrompt.textContent = `Can you find the ${safariTarget.name}?`;
   shapeTarget.textContent = safariTarget.emoji;
@@ -881,6 +913,7 @@ function newShapeRound() {
       });
       if (shape.name === safariTarget.name) {
         shapeStatus.textContent = `You found the ${safariTarget.name}! Great spotting! ⭐`;
+        prepareGameWin("shapes");
       } else {
         button.classList.add("preschool-try-again");
         shapeStatus.textContent = `Good try! The ${safariTarget.name} is the ${safariTarget.name === "circle" ? "orange round one" : safariTarget.name === "square" ? "blue one" : safariTarget.name === "triangle" ? "red pointy one" : "sparkly one"}.`;

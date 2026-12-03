@@ -57,7 +57,7 @@
     <button class="game-card" type="button" data-open-game="tic">
       <span class="game-card-icon" aria-hidden="true">⭕</span>
       <h2>Tic-Tac-Toe</h2>
-      <p>Play as X and try to beat the computer playing O.</p>
+      <p>Play as X against a medium computer. It sometimes misses the best move, so look for a chance to win!</p>
     </button>
     <h2 class="game-picker-heading">Little learners · ages 3–5</h2>
     <button class="game-card preschool-card" type="button" data-open-game="count">
@@ -87,6 +87,33 @@
   <p class="game-suggestions"><strong>Little learner games:</strong> Count the Critters, Fruit Basket Add-Up, Number Hop and Shape Safari are designed for short, playful practice with numbers and shapes up to five.</p>
   </section>
 
+  <div class="game-player-host" id="gamePlayerHost" hidden>
+    <section class="sudoku-player-card shared-game-player" id="gamePlayerPanel" aria-label="Player and saved wins">
+      <div class="sudoku-player-fields">
+        <label for="sudokuPlayerName">Player nickname <span>(up to 5 letters)</span></label>
+        <div class="sudoku-player-entry">
+          <input id="sudokuPlayerName" type="text" maxlength="5" pattern="[A-Za-z]{1,5}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. ALEX" aria-describedby="sudokuPlayerNote">
+          <button class="game-action" id="saveSudokuPlayer" type="button">Save name</button>
+        </div>
+        <label for="sudokuSavedPlayers">Or choose a saved name</label>
+        <select id="sudokuSavedPlayers" class="sudoku-saved-players">
+          <option value="">Choose a saved name</option>
+        </select>
+        <p class="sudoku-player-note" id="sudokuPlayerNote">Nicknames and wins are saved only in this browser.</p>
+        <p class="sudoku-player-status" id="sudokuPlayerStatus" aria-live="polite"></p>
+      </div>
+      <div class="game-win-entry" id="gameWinEntry" hidden>
+        <button class="game-action primary-action" id="saveSudokuWin" type="button" disabled>Add this win to my name</button>
+        <p class="sudoku-win-record-status" id="sudokuWinRecordStatus" aria-live="polite">Finish a game to save a win.</p>
+      </div>
+      <section class="sudoku-leaderboard" aria-labelledby="sudokuLeaderboardTitle">
+        <h3 id="sudokuLeaderboardTitle">Saved wins by game</h3>
+        <p>Names and win totals stay in this browser.</p>
+        <ol id="sudokuLeaderboard" aria-label="Saved game wins"></ol>
+        <p id="sudokuLeaderboardEmpty">No wins saved yet. Save a nickname and add wins from any game.</p>
+      </section>
+    </section>
+  </div>
   <section class="game-view game-panel" id="sudokuView" aria-labelledby="sudokuTitle" hidden>
     <div class="game-toolbar">
       <h2 id="sudokuTitle">Sudoku</h2>
@@ -105,27 +132,13 @@
       <span>Time</span>
       <strong id="sudokuTime" role="timer" aria-live="off">00:00</strong>
     </div>
-    <div class="sudoku-player-card">
-      <label for="sudokuPlayerName">Player nickname <span>(up to 5 letters)</span></label>
-      <div class="sudoku-player-entry">
-        <input id="sudokuPlayerName" type="text" maxlength="5" pattern="[A-Za-z]{1,5}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. ALEX" aria-describedby="sudokuPlayerNote">
-        <button class="game-action" id="saveSudokuPlayer" type="button">Save name</button>
-      </div>
-      <label for="sudokuSavedPlayers">Or choose a saved name</label>
-      <select id="sudokuSavedPlayers" class="sudoku-saved-players">
-        <option value="">Choose a saved name</option>
-      </select>
-      <p class="sudoku-player-note" id="sudokuPlayerNote">Nicknames and wins are saved only in this browser.</p>
-      <p class="sudoku-player-status" id="sudokuPlayerStatus" aria-live="polite"></p>
-    </div>
     <p class="game-status" id="sudokuStatus" aria-live="polite">Select a square, then choose a number to highlight it.</p>
     <div class="sudoku-win-banner" id="sudokuWinBanner" role="status" aria-live="polite" hidden>
       <div class="sudoku-win-stars" aria-hidden="true">🌟 🎉 🌟</div>
       <h3 id="sudokuWinHeadline">Sudoku superstar!</h3>
       <p>You finished this puzzle in <strong id="sudokuWinTime">00:00</strong>.</p>
       <p>Brilliant focus. You did it!</p>
-      <button class="game-action primary-action" id="saveSudokuWin" type="button" disabled>Add this win to my name</button>
-      <p class="sudoku-win-record-status" id="sudokuWinRecordStatus" aria-live="polite">Save or choose a nickname above to record your win.</p>
+      <p class="sudoku-win-record-status">Add this win from the player panel above.</p>
     </div>
     <div class="number-tracker">
       <span>Highlight number</span>
@@ -139,12 +152,7 @@
       <button class="game-action" id="restartSudoku" type="button">Restart puzzle</button>
       <button class="game-action primary-action" id="checkSudoku" type="button">Check puzzle</button>
     </div>
-    <section class="sudoku-leaderboard" aria-labelledby="sudokuLeaderboardTitle">
-      <h3 id="sudokuLeaderboardTitle">Sudoku winners on this browser</h3>
-      <p>Names and win totals stay on this device.</p>
-      <ol id="sudokuLeaderboard" aria-label="Saved Sudoku winners"></ol>
-      <p id="sudokuLeaderboardEmpty">No wins saved yet. Save a nickname, then add your win when you finish.</p>
-    </section>
+
   </section>
 
   <section class="game-view game-panel" id="ticView" aria-labelledby="ticTitle" hidden>
