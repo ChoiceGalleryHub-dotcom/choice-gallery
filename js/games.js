@@ -407,7 +407,7 @@ document.getElementById("checkSudoku").addEventListener("click", () => {
   }
 });
 document.addEventListener("keydown", event => {
-  if (sudokuView.hidden || selectedCell < 0) return;
+  if (sudokuView.hidden || sudokuWon || selectedCell < 0) return;
   if (/^[1-9]$/.test(event.key)) enterSudokuNumber(Number(event.key));
   if (["Backspace", "Delete"].includes(event.key) &&
       sudokuStart.join("")[selectedCell] === "0") {
