@@ -105,12 +105,27 @@
       <span>Time</span>
       <strong id="sudokuTime" role="timer" aria-live="off">00:00</strong>
     </div>
+    <div class="sudoku-player-card">
+      <label for="sudokuPlayerName">Player nickname <span>(up to 5 letters)</span></label>
+      <div class="sudoku-player-entry">
+        <input id="sudokuPlayerName" type="text" maxlength="5" pattern="[A-Za-z]{1,5}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. ALEX" aria-describedby="sudokuPlayerNote">
+        <button class="game-action" id="saveSudokuPlayer" type="button">Save name</button>
+      </div>
+      <label for="sudokuSavedPlayers">Or choose a saved name</label>
+      <select id="sudokuSavedPlayers" class="sudoku-saved-players">
+        <option value="">Choose a saved name</option>
+      </select>
+      <p class="sudoku-player-note" id="sudokuPlayerNote">Nicknames and wins are saved only in this browser.</p>
+      <p class="sudoku-player-status" id="sudokuPlayerStatus" aria-live="polite"></p>
+    </div>
     <p class="game-status" id="sudokuStatus" aria-live="polite">Select a square, then choose a number to highlight it.</p>
     <div class="sudoku-win-banner" id="sudokuWinBanner" role="status" aria-live="polite" hidden>
       <div class="sudoku-win-stars" aria-hidden="true">🌟 🎉 🌟</div>
       <h3>Sudoku superstar!</h3>
       <p>You finished this puzzle in <strong id="sudokuWinTime">00:00</strong>.</p>
       <p>Brilliant focus. You did it!</p>
+      <button class="game-action primary-action" id="saveSudokuWin" type="button" disabled>Add this win to my name</button>
+      <p class="sudoku-win-record-status" id="sudokuWinRecordStatus" aria-live="polite">Save or choose a nickname above to record your win.</p>
     </div>
     <div class="number-tracker">
       <span>Highlight number</span>
@@ -124,6 +139,12 @@
       <button class="game-action" id="restartSudoku" type="button">Restart puzzle</button>
       <button class="game-action primary-action" id="checkSudoku" type="button">Check puzzle</button>
     </div>
+    <section class="sudoku-leaderboard" aria-labelledby="sudokuLeaderboardTitle">
+      <h3 id="sudokuLeaderboardTitle">Sudoku winners on this browser</h3>
+      <p>Names and win totals stay on this device.</p>
+      <ol id="sudokuLeaderboard" aria-label="Saved Sudoku winners"></ol>
+      <p id="sudokuLeaderboardEmpty">No wins saved yet. Save a nickname, then add your win when you finish.</p>
+    </section>
   </section>
 
   <section class="game-view game-panel" id="ticView" aria-labelledby="ticTitle" hidden>
