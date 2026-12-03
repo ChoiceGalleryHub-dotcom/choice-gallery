@@ -39,16 +39,14 @@ document.querySelectorAll("[data-open-game]").forEach(button => {
     if (game === "sudoku") {
       drawSudoku();
       resumeSudokuTimer();
-    } else if (game === "tic") {
-      pauseSudokuTimer();
-      drawTicBoard();
     } else {
       pauseSudokuTimer();
+      if (game === "tic") drawTicBoard();
+      else if (game === "count") newCountingRound();
+      else if (game === "add") newFruitRound();
+      else if (game === "order") newNumberHopRound();
+      else if (game === "shapes") newShapeRound();
     }
-    else if (game === "count") newCountingRound();
-    else if (game === "add") newFruitRound();
-    else if (game === "order") newNumberHopRound();
-    else if (game === "shapes") newShapeRound();
     view.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
