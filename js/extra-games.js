@@ -21,6 +21,7 @@
   function status(s){const e=root.querySelector(".extra-status");if(e)e.textContent=s;}
 
   function picross(){
+    clearPendingGameWin();
     const sol=["10101","11111","01110","11111","10101"],cells=Array(25).fill(0);
     const runs=x=>x.split("0").map(s=>s.length).filter(Boolean).join(" ")||"0";
     function render(msg){const cols=Array.from({length:5},(_,c)=>runs(sol.map(r=>r[c]).join("")));
@@ -32,6 +33,7 @@
   }
 
   function mines(){
+    clearPendingGameWin();
     const n=8,total=10;let bombs=Array(64).fill(0),open=Array(64).fill(0),flags=Array(64).fill(0),mode=false,done=false;
     shuffle(Array.from({length:64},(_,i)=>i)).slice(0,total).forEach(i=>bombs[i]=1);
     const near=i=>{let r=i/8|0,c=i%8,a=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){let R=r+y,C=c+x;if((x||y)&&R>=0&&R<8&&C>=0&&C<8)a.push(R*8+C);}return a;};
@@ -47,6 +49,7 @@
   }
 
   function two(){
+    clearPendingGameWin();
     let b=Array(16).fill(0),score=0,won=false,over=false;const spawn=()=>{let z=b.map((v,i)=>v? -1:i).filter(i=>i>=0);if(z.length)b[pick(z)]=Math.random()<.9?2:4;};
     const lines=d=>Array.from({length:4},(_,n)=>Array.from({length:4},(_,k)=>{let r,c;if(d==="left"){r=n;c=k;}else if(d==="right"){r=n;c=3-k;}else if(d==="up"){r=k;c=n;}else{r=3-k;c=n;}return r*4+c;}));
     function render(){draw('<p>Slide tiles together to reach 2048. Use the arrows or keyboard.</p><p class="extra-status">Score: '+score+(won?" · 2048 reached!":over?" · No moves left.":"")+'</p><div class="tile2048-grid">'+b.map(v=>'<div class="tile2048-cell tile-'+v+'">'+(v||"")+'</div>').join("")+'</div><div class="direction-pad"><button data-d="up">⬆️</button><button data-d="left">⬅️</button><button data-d="down">⬇️</button><button data-d="right">➡️</button></div><button id="twoNew" class="game-action">New game</button>');
@@ -59,16 +62,25 @@
   document.addEventListener("keydown",e=>{if(game==="2048"&&!view.hidden&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();root.querySelector('[data-d="'+e.key.slice(5).toLowerCase()+'"]')?.click();}});
 
   function word(){
+    clearPendingGameWin();
     const bank=["PLANT","BRICK","CLOUD","SMILE","GRAPE","CHAIR","LIGHT","WATER","TRAIN","MOUSE","BREAD","SHEEP","CROWN","STONE","FLAME"];
-    let answer=pick(bank),guesses=[];
-    function render(msg){draw('<p>Find the five-letter word in six tries. Green means right letter and place; yellow means the letter is elsewhere.</p><div class="guess-board">'+Array.from({length:6},(_,r)=>'<div class="guess-row">'+Array.from({length:5},(_,c)=>{let g=guesses[r]||"",l=g[c]||"",cl=g?(l===answer[c]?" exact":answer.includes(l)?" present":" absent"):"";return '<span class="guess-cell'+cl+'">'+l+'</span>';}).join("")+'</div>').join("")+'</div><input id="wordInput" maxlength="5" placeholder="5 letters"><button id="wordSubmit" class="game-action primary-action">Guess</button><button id="wordNew" class="game-action">New word</button><p class="extra-status">'+(msg||"Enter a five-letter word.")+'</p>');
-      root.querySelector("#wordInput").oninput=e=>e.target.value=e.target.value.replace(/[^a-z]/gi,"").toUpperCase();
-      root.querySelector("#wordSubmit").onclick=()=>{let g=root.querySelector("#wordInput").value;if(!bank.includes(g)){status("Use one of the words in this mini game's word list.");return;}guesses.push(g);if(g===answer){prepareGameWin("wordguess");render("You found it! 🌟");}else render(guesses.length===6?"The word was "+answer+".":"Try again · "+(6-guesses.length)+" guesses left.");};
+    let answer=pick(bank),guesses=[],ended=false;
+    function render(msg){
+      draw('<p>Find the five-letter word in six tries. Green means right letter and place; yellow means the letter is elsewhere.</p><div class="guess-board">'+Array.from({length:6},(_,r)=>'<div class="guess-row">'+Array.from({length:5},(_,c)=>{let g=guesses[r]||"",l=g[c]||"",cl=g?(l===answer[c]?" exact":answer.includes(l)?" present":" absent"):"";return '<span class="guess-cell'+cl+'">'+l+'</span>';}).join("")+'</div>').join("")+'</div><input id="wordInput" maxlength="5" placeholder="5 letters"><button id="wordSubmit" class="game-action primary-action">Guess</button><button id="wordNew" class="game-action">New word</button><p class="extra-status">'+(msg||"Enter a five-letter word.")+'</p>');
+      const input=root.querySelector("#wordInput"),submit=root.querySelector("#wordSubmit");
+      input.oninput=e=>e.target.value=e.target.value.replace(/[^a-z]/gi,"").toUpperCase();
+      input.disabled=ended;submit.disabled=ended;
+      submit.onclick=()=>{if(ended)return;let g=input.value;if(!bank.includes(g)){status("Use a word from this mini game's word list.");return;}guesses.push(g);
+        if(g===answer){ended=true;prepareGameWin("wordguess");render("You found it! 🌟");}
+        else if(guesses.length===6){ended=true;render("The word was "+answer+". Start a new word to play again.");}
+        else render("Try again · "+(6-guesses.length)+" guesses left.");
+      };
       root.querySelector("#wordNew").onclick=word;
     }render();
   }
 
   function connect(){
+    clearPendingGameWin();
     const sets=[
       [["Apple","Pear","Plum","Peach"],["Red","Blue","Green","Gold"],["Piano","Drum","Flute","Harp"],["Winter","Spring","Summer","Autumn"]],
       [["Shark","Whale","Dolphin","Seal"],["Circle","Square","Triangle","Oval"],["Monday","Tuesday","Friday","Sunday"],["Oak","Pine","Birch","Maple"]]
@@ -77,12 +89,14 @@
     function render(msg){draw('<p>Pick four words that belong together. You have four mistakes.</p><div class="connections-grid">'+words.map(w=>'<button data-w="'+w+'" class="connection-word '+(sel.includes(w)?"selected":"")+'">'+w+'</button>').join("")+'</div><p class="extra-status">'+(msg||"Choose a group of four.")+' · Mistakes '+miss+'/4</p><button id="conCheck" class="game-action primary-action">Check group</button><button id="conShuffle" class="game-action">Shuffle</button><button id="conNew" class="game-action">New puzzle</button><div>'+groups.filter(g=>g.found).map(g=>'<p>'+g.words.join(" · ")+'</p>').join("")+'</div>');
       root.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{let w=b.dataset.w;sel=sel.includes(w)?sel.filter(x=>x!==w):sel.length<4?[...sel,w]:sel;render(msg);});
       root.querySelector("#conShuffle").onclick=()=>{words=shuffle(words);render(msg);};root.querySelector("#conNew").onclick=connect;
-      root.querySelector("#conCheck").onclick=()=>{if(sel.length!==4){render("Select four first.");return;}let g=groups.find(x=>!x.found&&x.words.every(w=>sel.includes(w)));if(!g){miss++;sel=[];render(miss>=4?"Four mistakes. Start a new puzzle.":"Not a group. Try again.");return;}
+      root.querySelector("#conCheck").onclick=()=>{if(miss>=4||groups.every(g=>g.found))return;if(sel.length!==4){render("Select four first.");return;}let g=groups.find(x=>!x.found&&x.words.every(w=>sel.includes(w)));if(!g){miss++;sel=[];render(miss>=4?"Four mistakes. Start a new puzzle.":"Not a group. Try again.");return;}
         g.found=true;words=words.filter(w=>!sel.includes(w));sel=[];let win=groups.every(x=>x.found);if(win)prepareGameWin("connections");render(win?"All groups found! 🎉":"Correct! "+groups.filter(x=>!x.found).length+" groups left.");};
+      if(miss>=4||groups.every(g=>g.found))root.querySelectorAll("[data-w],#conCheck,#conShuffle").forEach(b=>b.disabled=true);
     }render();
   }
 
   function cross(){
+    clearPendingGameWin();
     const ans="CATARETEN";
     draw('<p>Fill the word square. The rows and columns spell the same three words.</p><div class="crossword-layout"><div><b>Across</b><ol><li>A pet that says meow</li><li>Be verb for you/we/they</li><li>Number after nine</li></ol></div><div><b>Down</b><ol><li>A pet that says meow</li><li>Be verb for you/we/they</li><li>Number after nine</li></ol></div></div><div class="crossword-grid">'+Array.from({length:9},(_,i)=>'<input maxlength="1" data-c="'+i+'">').join("")+'</div><p class="extra-status">Enter one letter per square.</p><button id="crossCheck" class="game-action primary-action">Check</button><button id="crossClear" class="game-action">Clear</button>');
     root.querySelectorAll("[data-c]").forEach(x=>x.oninput=()=>x.value=x.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,1));
@@ -91,6 +105,7 @@
   }
 
   function tiles(){
+    clearPendingGameWin();
     const sets=[["STREAMS",["stream","master","tamers","teams","stare","rates","steam","meat","team"]],["PLANETS",["planet","plants","planes","panel","plane","least","plates"]],["GARDENS",["garden","danger","ranges","anger","dear","read"]]];
     let [rack,dict]=pick(sets),played=[],score=0,points={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
     function render(msg){draw('<p>Build words from the seven tiles. Score 18 points in four words to win. Compact built-in word list.</p><div class="word-rack">'+rack.split("").map(c=>'<span>'+c+'</span>').join("")+'</div><input id="tilesInput" maxlength="7" placeholder="Your word"><button class="game-action primary-action" id="tilesPlay">Play word</button><button class="game-action" id="tilesNew">New rack</button><p class="extra-status">Score '+score+'/18 · words '+played.length+'/4. '+(msg||"")+'</p><ul>'+played.map(w=>'<li>'+w.w.toUpperCase()+' · '+w.p+' points</li>').join("")+'</ul>');
@@ -101,6 +116,7 @@
   }
 
   function klondike(){
+    clearPendingGameWin();
     const suits=["♠","♥","♦","♣"],deck=shuffle(suits.flatMap(s=>Array.from({length:13},(_,i)=>({s:s,n:i+1,up:false}))));
     const piles=Array.from({length:7},()=>[]),found=Array.from({length:4},()=>[]),stock=[];let waste=[],selected=null;
     for(let c=0;c<7;c++)for(let r=0;r<=c;r++){let card=deck.pop();card.up=r===c;piles[c].push(card);}stock.push(...deck);
@@ -141,6 +157,7 @@
   }
 
   function spider(){
+    clearPendingGameWin();
     const deck=shuffle(Array.from({length:104},(_,i)=>({n:i%13+1,up:false}))),p=Array.from({length:10},()=>[]),stock=[];let selected=-1;
     for(let c=0;c<10;c++)for(let r=0;r<(c<4?6:5);r++){let card=deck.pop();card.up=r===(c<4?5:4);p[c].push(card);}stock.push(...deck);
     const label=n=>["","A","2","3","4","5","6","7","8","9","10","J","Q","K"][n]+"♠";
@@ -154,6 +171,7 @@
   }
 
   function mahjong(){
+    clearPendingGameWin();
     const icons=["🀄","🌸","🍃","☀️","🌙","⭐","🐉","🎋","🪭","🏮","🪷","💮","🍀","🦋","🐢","🎐","🧧","🎴","🌼","🍁","🌺","🪻","🐦","🌈","🍉","🍇","🍓","🍒","🥝","🍊","🥥","🥕","🌻","🐝","🐸","🐼"];
     let tiles=shuffle(icons.flatMap((_,i)=>[i,i])),sel=-1,busy=false;
     function render(msg){draw('<p>Match identical tiles. This gentle version keeps all pairs available.</p><div class="mahjong-grid">'+tiles.map((x,i)=>x<0?'<span></span>':'<button data-t="'+i+'" class="mahjong-tile '+(i===sel?"chosen":"")+'">'+icons[x]+'</button>').join("")+'</div><p class="extra-status">'+(msg||"Choose any two matching tiles.")+'</p><button id="mahNew" class="game-action">New layout</button>');
@@ -163,6 +181,7 @@
   }
 
   function uno(){
+    clearPendingGameWin();
     const colors=["Red","Green","Blue","Yellow"];let deck=shuffle(colors.flatMap(c=>Array.from({length:10},(_,i)=>[{c,v:String(i)},{c,v:String(i)}]).flat()).concat(Array.from({length:4},()=>({c:"Wild",v:"Wild"}))));
     let hand=deck.splice(0,7),computerHand=deck.splice(0,7),discard=[deck.pop()],color=discard[0].c==="Wild"?pick(colors):discard[0].c,turn="you",done=false;
     function can(x){return x.c==="Wild"||x.c===color||x.v===discard.at(-1).v;}
