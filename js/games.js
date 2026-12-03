@@ -206,6 +206,8 @@ function resetSudokuTimer() {
   sudokuWinWavePending = false;
   sudokuWinBanner.hidden = true;
   sudokuWinTime.textContent = "00:00";
+  document.getElementById("eraseNumber").disabled = false;
+  document.getElementById("checkSudoku").disabled = false;
   updateSudokuClock();
 }
 
@@ -224,6 +226,8 @@ function finishSudoku() {
   sudokuWinBanner.hidden = false;
   sudokuStatus.textContent = `Puzzle complete in ${finishTime}. You're a Sudoku superstar!`;
   sudokuWinWavePending = true;
+  document.getElementById("eraseNumber").disabled = true;
+  document.getElementById("checkSudoku").disabled = true;
   drawSudoku();
 }
 
@@ -300,6 +304,7 @@ function drawSudoku() {
     const digit = Number(button.textContent);
     const complete = sudokuValues.filter(value => value === digit).length === 9;
     button.classList.toggle("number-complete", complete);
+    button.disabled = sudokuWon;
     button.setAttribute("aria-label", complete
       ? `Number ${digit} complete`
       : `Enter ${digit} in the selected square`);
