@@ -101,16 +101,43 @@
   }
 
   function klondike(){
-    const suits=["♠","♥","♦","♣"],deck=shuffle(suits.flatMap(s=>Array.from({length:13},(_,i)=>({s,n:i+1})))),piles=Array.from({length:7},()=>[]),found=Array.from({length:4},()=>[]),stock=[];
-    let waste=[],sel=null;for(let c=0;c<7;c++)for(let r=0;r<=c;r++){let x=deck.pop();x.up=r===c;piles[c].push(x);}stock.push(...deck);
+    const suits=["♠","♥","♦","♣"],deck=shuffle(suits.flatMap(s=>Array.from({length:13},(_,i)=>({s:s,n:i+1,up:false}))));
+    const piles=Array.from({length:7},()=>[]),found=Array.from({length:4},()=>[]),stock=[];let waste=[],selected=null;
+    for(let c=0;c<7;c++)for(let r=0;r<=c;r++){let card=deck.pop();card.up=r===c;piles[c].push(card);}stock.push(...deck);
     const val=n=>["","A","2","3","4","5","6","7","8","9","10","J","Q","K"][n],red=c=>c.s==="♥"||c.s==="♦",face=c=>val(c.n)+c.s;
-    function render(msg){draw('<p>Move cards down in alternating colours. Fill four foundations from Ace to King.</p><div class="solitaire-top"><button class="game-action" id="kStock">Draw ('+stock.length+')</button><span class="solitaire-pile">'+(waste.length?face(waste.at(-1)):"Waste")+'</span>'+found.map((f,i)=>'<button data-f="'+i+'" class="solitaire-pile">'+(f.length?face(f.at(-1)):"A")+' Foundation</button>').join("")+'</div><div class="solitaire-tableau">'+piles.map((p,i)=>'<button class="solitaire-pile tableau-pile" data-p="'+i+'">'+(p.map((c,j)=>c.up?'<span class="sol-card '+(red(c)?"red ":"")+(sel&&sel.p===i&&sel.j===j?"chosen":"")+'" data-c="'+i+'-'+j+'">'+face(c)+'</span>':'▧').join("<br>")||"K")+'</button>').join("")+'</div><p class="extra-status">'+(msg||"Select a card, then a column or foundation.")+'</p><button id="kNew" class="game-action">New deal</button>');
-      root.querySelector("#kStock").onclick=()=>{if(stock.length){waste.push(stock.pop());}else if(waste.length){stock.push(...waste.reverse());waste=[];}sel=null;render();};
-      root.querySelectorAll("[data-c]").forEach(el=>el.onclick=e=>{e.stopPropagation();let [p,j]=el.dataset.c.split("-").map(Number);if(sel){sel=null;}else sel={p,j};render();});
-      root.querySelectorAll("[data-p]").forEach(el=>el.onclick=()=>{let d=+el.dataset.p;if(!sel)return;let src=piles[sel.p],card=src[sel.j],top=piles[d].at(-1);if(sel.p!==d&&card.up&&(!top&&card.n===13||top&&top.up&&top.n===card.n+1&&red(top)!==red(card))){piles[d].push(...src.splice(sel.j));if(src.length)src.at(-1).up=true;sel=null;render("Card moved.");}});
-      root.querySelectorAll("[data-f]").forEach(el=>el.onclick=()=>{let c=sel?waste.at(-1):null,src=waste;if(sel&&sel.p!==undefined){src=piles[sel.p];c=src.at(-1);}if(!c)return;let f=found[+el.dataset.f],top=f.at(-1);if((!top&&c.n===1)||(top&&c.s===top.s&&c.n===top.n+1)){f.push(c);src.pop();sel=null;if(found.every(x=>x.length===13))prepareGameWin("klondike");render("Foundation card moved.");}});
+    const source=()=>selected&&selected.kind==="waste"?waste:selected?piles[selected.col]:null;
+    const sourceIndex=()=>selected&&selected.kind==="waste"?waste.length-1:selected?selected.index:-1;
+    function render(msg){
+      draw('<p>Build foundations from Ace to King. In columns, stack descending cards with alternating colours. Tap a card, then its destination.</p><div class="solitaire-top"><button class="solitaire-pile" id="kStock">'+(stock.length?"🂠":"↻")+'<small>Stock '+stock.length+'</small></button><button class="solitaire-pile" data-waste>'+(waste.length?face(waste.at(-1)):"Waste")+'<small>Waste</small></button>'+found.map((f,i)=>'<button class="solitaire-pile" data-f="'+i+'">'+(f.length?face(f.at(-1)):"A")+'<small>Foundation</small></button>').join("")+'</div><div class="solitaire-tableau">'+piles.map((p,i)=>'<div class="solitaire-pile tableau-pile" data-col="'+i+'">'+(p.map((c,j)=>c.up?'<button class="sol-card '+(red(c)?"red ":"")+(selected&&selected.kind==="pile"&&selected.col===i&&selected.index===j?"chosen":"")+'" data-card="'+i+'-'+j+'">'+face(c)+'</button>':'<span class="sol-card facedown">▧</span>').join("")||'<span class="empty-slot">K</span>')+'</div>').join("")+'</div><p class="extra-status">'+(msg||"Draw from stock or move a card.")+'</p><button id="kNew" class="game-action">New deal</button>');
+      root.querySelector("#kStock").onclick=()=>{if(stock.length)waste.push(stock.pop());else if(waste.length)stock.push(...waste.splice(0).reverse());selected=null;render();};
+      root.querySelector("[data-waste]").onclick=()=>{if(waste.length){selected={kind:"waste"};render("Waste card selected. Choose a column or foundation.");}};
+      function tryColumn(dest){
+        const src=source(),idx=sourceIndex();if(!src||idx<0)return false;
+        if(selected.kind==="pile"&&selected.col===dest)return false;
+        const moving=src.slice(idx),card=moving[0],top=piles[dest].at(-1);
+        if((!top&&card.n===13)||(top&&top.up&&top.n===card.n+1&&red(top)!==red(card))){
+          piles[dest].push(...src.splice(idx));if(selected.kind==="pile"&&src.length)src.at(-1).up=true;
+          selected=null;return true;
+        }return false;
+      }
+      root.querySelectorAll("[data-card]").forEach(el=>el.onclick=e=>{
+        e.stopPropagation();const [col,index]=el.dataset.card.split("-").map(Number);
+        if(selected){if(tryColumn(col)){render("Card moved.");return;}selected=null;}
+        if(piles[col][index].up){selected={kind:"pile",col,index};render("Card selected. Choose a destination.");}
+      });
+      root.querySelectorAll("[data-col]").forEach(el=>el.onclick=()=>{if(selected&&tryColumn(+el.dataset.col))render("Card moved.");});
+      root.querySelectorAll("[data-f]").forEach(el=>el.onclick=()=>{
+        const src=source(),idx=sourceIndex();if(!src||idx<0)return;
+        const moving=src.slice(idx);if(moving.length!==1)return;
+        const card=moving[0],f=found[+el.dataset.f],top=f.at(-1);
+        if((!top&&card.n===1)||(top&&card.s===top.s&&card.n===top.n+1)){
+          f.push(src.pop());if(selected.kind==="pile"&&src.length)src.at(-1).up=true;selected=null;
+          const win=found.every(x=>x.length===13);if(win)prepareGameWin("klondike");render(win?"Solitaire complete!":"Moved to foundation.");
+        }
+      });
       root.querySelector("#kNew").onclick=klondike;
-    }render();
+    }
+    render();
   }
 
   function spider(){
