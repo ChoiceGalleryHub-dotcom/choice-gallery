@@ -1,0 +1,25 @@
+.perfume-main { max-width: 1120px; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+.perfume-breadcrumb { font-size: .9rem; color: var(--muted); margin-bottom: 1.5rem; }
+.perfume-breadcrumb a { text-decoration: underline; }
+.perfume-heading { margin-bottom: 2rem; }
+.perfume-heading h1 { margin: .2rem 0; font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.1; color: var(--heading); }
+.perfume-heading p { margin: .5rem 0; }
+.perfume-kicker { font-size: .85rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #966100; }
+body.dark .perfume-kicker { color: #ffc568; }
+.perfume-product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(1.3rem, 4vw, 3rem); align-items: start; }
+.perfume-gallery, .perfume-details { min-width: 0; }
+.perfume-hero { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: contain; background: #171316; border-radius: 1rem; }
+.perfume-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem; }
+.perfume-thumbs button { padding: 3px; border: 2px solid var(--border); background: var(--surface); border-radius: .6rem; cursor: pointer; min-width: 0; }
+.perfume-thumbs button[aria-pressed="true"] { border-color: #b87b11; }
+.perfume-thumbs img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .35rem; }
+.perfume-details { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: clamp(1.25rem, 3vw, 2rem); box-shadow: var(--shadow); }
+.perfume-details h2 { color: var(--heading); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; margin: .3rem 0; }
+.perfume-type { color: var(--muted); font-weight: 700; }
+.perfume-facts { margin: 1.5rem 0; }
+.perfume-facts div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid var(--border); }
+.perfume-facts dt { font-weight: 700; }
+.perfume-facts dd { margin: 0; text-align: right; }
+.perfume-status { border-radius: .6rem; background: #fff1d6; color: #634000; padding: .8rem 1rem; font-weight: 700; }
+.perfume-thumbs button:focus-visible, .perfume-main a:focus-visible { outline: 3px solid #b87b11; outline-offset: 3px; }
+@media (max-width: 720px) { .perfume-product { grid-template-columns: 1fr; } }
