@@ -28,7 +28,7 @@
   });
   menu.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
   document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
-  document.getElementById("currentYear").textContent = new Date().getFullYear();
+  document.querySelectorAll("#currentYear").forEach(el => { el.textContent = new Date().getFullYear(); });
   const hero = document.getElementById("perfumeHero");
   const buttons = document.querySelectorAll(".perfume-thumbs button");
   buttons.forEach(button => button.addEventListener("click", () => {
