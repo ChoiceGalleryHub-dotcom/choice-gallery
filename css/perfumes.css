@@ -31,3 +31,6 @@ body.dark .perfume-kicker { color: #ffc568; }
 .perfume-card-body { padding: 1.25rem; }
 .perfume-card-body h2 { margin: 0; color: var(--heading); }
 .perfume-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1rem; }
+
+.perfume-card-image { display: flex; align-items: center; justify-content: center; }
+.perfume-card-image img, .perfume-hero { display: block; object-fit: contain; object-position: center; margin-inline: auto; }

@@ -1964,3 +1964,24 @@ body.dark .extra-game-area input { background: #172033; color: #f5f7fb; }
   .solitaire-tableau,.spider-tableau { gap: 4px; }
   .tableau-pile,.spider-pile { min-width: calc((100vw - 92px) / 7); max-width: calc((100vw - 92px) / 7); }
 }
+
+/* Choice Gallery brand and centred product photography */
+.brand-mark { display: inline-block; vertical-align: middle; margin-right: .22rem; border-radius: .4rem; }
+.image-wrap { padding: 64px 22px 22px; align-items: center; justify-content: center; }
+.product-image { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+#kids-books article img, #premium-collection article img {
+  display: block;
+  margin-inline: auto;
+  object-fit: contain;
+  object-position: center;
+}
+.perfume-feature-layout > img { object-fit: contain; object-position: center; }
+.premium-feature-layout > div:last-child img { display: block; margin-inline: auto; }
+@media (max-width: 600px) {
+  .perfume-feature-layout, .premium-feature-layout { flex-direction: column; align-items: stretch !important; }
+  .perfume-feature-layout > img { margin-inline: auto; }
+  .perfume-feature-layout > div, .premium-feature-layout > div { flex: none !important; }
+  .premium-feature-layout > div:last-child { order: -1; width: min(100%, 17rem); align-self: center; }
+  .image-wrap { padding: 64px 18px 44px; }
+  .image-wrap .badge { top: auto; bottom: 12px; }
+}
