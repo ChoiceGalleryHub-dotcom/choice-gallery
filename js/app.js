@@ -100,7 +100,6 @@ data-homepage-order="${Number(product.homepageOrder) || 999}" data-image="${esca
     <div class="card-actions">
       <button class="icon fav" type="button" title="Add to favourites">♥</button>
       <button class="icon compare" type="button" title="Add to comparison">⇄</button>
-      <button class="icon share-icon" type="button" title="Share product">↗</button>
     </div>
     <span class="${badgeClass}">${escapeHtml(product.badge || "")}</span>
     <img class="product-image" src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" loading="lazy">
@@ -112,7 +111,7 @@ data-homepage-order="${Number(product.homepageOrder) || 999}" data-image="${esca
     <p class="description">${escapeHtml(product.description)}</p>
     <div class="button-row">
       <a class="amazon" href="${escapeHtml(product.affiliateUrl)}" target="_blank" rel="noopener sponsored" data-product="${escapeHtml(product.name)}">View on Amazon</a>
-      <button class="share" type="button">Share</button>
+      <button class="share" type="button" aria-label="Share product" title="Share product"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8V3l8 8-8 8v-5c-5.5 0-9 2-12 6 0-7 4-12 12-12Z"/></svg></button>
     </div>
   </div>
 </article>`;
