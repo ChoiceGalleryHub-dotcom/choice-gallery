@@ -15,9 +15,12 @@
     }
     try {
       await navigator.clipboard.writeText(url);
-      const previous = button.textContent;
-      button.textContent = "Link copied";
-      setTimeout(() => { button.textContent = previous; }, 2200);
+      button.setAttribute("aria-label", "Link copied");
+      button.title = "Link copied";
+      setTimeout(() => {
+        button.setAttribute("aria-label", "Share product");
+        button.title = "Share product";
+      }, 2200);
     } catch (_) {
       window.prompt("Copy this product link", url);
     }

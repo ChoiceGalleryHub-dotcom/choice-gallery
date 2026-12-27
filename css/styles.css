@@ -2029,3 +2029,29 @@ body.dark .extra-game-area input { background: #172033; color: #f5f7fb; }
 .perfume-feature-layout > div, .premium-feature-layout > div:first-child,
 #premium-collection article, #kids-books article { text-align: center; }
 #premium-collection article > p, #kids-books article > p { text-align: center; }
+
+/* Compact share control beside each purchase button */
+.product-actions, .button-row {
+  grid-template-columns: minmax(0, 1fr) 48px;
+  align-items: stretch;
+  gap: .6rem;
+}
+.product-actions > .share, .button-row > .share {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: var(--heading);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.product-actions > .share svg, .button-row > .share svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+.product-actions > a, .button-row > a { min-height: 48px; }
