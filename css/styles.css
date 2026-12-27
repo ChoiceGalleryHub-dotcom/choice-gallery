@@ -1985,3 +1985,47 @@ body.dark .extra-game-area input { background: #172033; color: #f5f7fb; }
   .image-wrap { height: 360px; padding: 48px 12px 42px; }
   .image-wrap .badge { top: auto; bottom: 12px; }
 }
+
+/* Product actions shared by the shop, books and perfume pages */
+.product-actions, .button-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  width: min(100%, 23rem);
+  margin: 1rem auto 0;
+  text-align: center;
+}
+.product-actions > a, .product-actions > button, .button-row > a, .button-row > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.product-actions .primary, .product-actions .amazon, .product-actions .secondary {
+  background: linear-gradient(135deg, var(--orange), var(--orange2));
+  color: #fff;
+  border: 0;
+  box-shadow: 0 8px 20px rgba(255, 145, 0, .22);
+}
+.product-actions .share, .button-row .share {
+  background: var(--surface);
+  color: var(--heading);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  box-shadow: none;
+}
+.product-actions > a:focus-visible, .product-actions > button:focus-visible {
+  outline: 3px solid var(--orange2);
+  outline-offset: 3px;
+}
+.book-copy, .perfume-card-body, .perfume-details,
+.perfume-feature-layout > div, .premium-feature-layout > div:first-child,
+#premium-collection article, #kids-books article { text-align: center; }
+#premium-collection article > p, #kids-books article > p { text-align: center; }
