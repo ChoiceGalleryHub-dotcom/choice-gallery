@@ -34,3 +34,19 @@ body.dark .perfume-kicker { color: #ffc568; }
 
 .perfume-card-image { display: flex; align-items: center; justify-content: center; }
 .perfume-card-image img, .perfume-hero { display: block; object-fit: contain; object-position: center; margin-inline: auto; }
+
+.perfume-card-links { display: block; }
+.perfume-card-links .product-actions { margin-inline: auto; }
+.perfume-details > .secondary { display: inline-block; color: var(--heading); border-color: var(--border); }
+
+.perfume-card-links > .secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 23rem);
+  min-height: 48px;
+  margin: 0 auto;
+  color: var(--heading);
+  border: 1px solid var(--border);
+  text-align: center;
+}
